@@ -790,6 +790,8 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .dans-elmatte0 nav{position:relative;top:auto;width:100%;max-width:1060px;margin:6px auto 0;padding:0 16px 8px;gap:10px;flex-wrap:nowrap;overflow:visible;white-space:nowrap;
   background:none;border:0;border-radius:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
 .dans-elmatte0 .navpill{display:none}
+/* les thèmes ajoutent une lueur et une bordure à la barre : dans l'iframe, la barre reste sans fond */
+.dans-elmatte0 body.themed nav,.dans-elmatte0 body nav{background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
 .dans-elmatte0 .spacer{flex:1 1 0;display:block}
 /* les liens restent dans la page (le script s'en sert pour savoir quels onglets sont disponibles) mais ne se voient plus */
 .dans-elmatte0 nav a,.dans-elmatte0 body.admin nav a{position:absolute;width:1px;height:1px;padding:0;margin:0;overflow:hidden;clip-path:inset(50%);opacity:0;pointer-events:none;border:0}
