@@ -2,7 +2,7 @@
    GET /api/tmdb?path=/search/movie&query=...&language=fr-FR   (lecture publique, seuls les chemins ci-dessous sont autorisés)
    Variable d'environnement Vercel : TMDB_KEY (clé API v3 ou jeton de lecture v4)
 */
-const ALLOWED = /^\/(search\/movie|movie\/\d{1,9}|movie\/\d{1,9}\/images)$/;
+const ALLOWED = /^\/(search\/movie|discover\/movie|movie\/\d{1,9}|movie\/\d{1,9}\/images)$/;
 
 module.exports = async function handler(req, res) {
   if (req.method !== 'GET') {
