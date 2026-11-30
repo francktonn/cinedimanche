@@ -846,6 +846,17 @@ html.dans-elmatte0{scrollbar-gutter:auto}
 .hview button{padding:7px 14px;min-height:0;font-size:13px;background:transparent;color:var(--muted);border-radius:9px}
 .hview button:hover{color:var(--text)}
 .hview button.on{background:#fff;color:#0b0a10}
+.hsech{grid-column:1/-1;display:flex;align-items:baseline;gap:10px;margin:0;padding:2px 2px 0;font-size:19px;font-weight:800;letter-spacing:-.01em;color:var(--text)}
+.hsech small{font-size:12px;font-weight:600;letter-spacing:0;color:var(--muted);white-space:nowrap}
+.hsech::after{content:"";order:3;flex:1;height:1px;align-self:center;background:var(--line)}
+.hsech.sub{font-size:15px;font-weight:700;color:var(--muted)}
+.hsech:not(:first-child){margin-top:16px}
+/* sous le titre d'une saga, le badge du thème sur chaque film serait redondant */
+.hsech.sub~.hcard .evbadge,.hsech.sub~.hlrow .hlev{display:none}
+.hsemp{grid-column:1/-1;margin:0;font-size:13px;color:var(--muted)}
+.hlist .hsech{padding:16px 14px 8px;margin:0}
+.hlist .hsech:first-child{padding-top:8px}
+.hlist .hsemp{padding:0 14px 12px}
 .hlist{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden}
 .hlrow{display:grid;grid-template-columns:minmax(0,1fr) 150px 170px 140px;gap:12px;align-items:center;padding:11px 18px;border-bottom:1px solid var(--line);font-size:14px;color:#cfcddb}
 body.admin .hlrow{grid-template-columns:minmax(0,1fr) 150px 170px 140px 84px}
@@ -2286,13 +2297,39 @@ body.themed .vlink:hover,body.themed .vrow:hover .vt{color:var(--dk-ring);text-d
     var shown=sorted.filter(function(h){return histMatch(h,histQ)});
     $('hres').textContent=histQ.trim()?(shown.length+' résultat'+(shown.length>1?'s':'')+' sur '+sorted.length):'';
     if(!shown.length)box.appendChild(el('p','empty-msg','Aucun film trouvé pour « '+histQ.trim()+' ».'));
+    /* deux sections : les Cinédimanche (roue classique et roues événement) et les sagas vues (films tirés avec la roue d'une saga, regroupés par saga) */
+    function sections(add){
+      var isSaga=function(h){return !!(h.ev&&THEMES[h.ev]&&THEMES[h.ev].cat==='saga')};
+      var cine=shown.filter(function(h){return !isSaga(h)}),sg=shown.filter(isSaga),q=histQ.trim(),n=0;
+      function head(txt,count,sub){
+        var d=el('div','hsech'+(sub?' sub':''),txt);
+        d.appendChild(el('small','',count+' film'+(count>1?'s':'')));
+        box.appendChild(d);
+      }
+      function note(t){box.appendChild(el('p','hsemp',t))}
+      if(cine.length||!q){
+        head('Cinédimanche',cine.length);
+        if(!cine.length)note('Aucun Cinédimanche pour l’instant.');
+        cine.forEach(function(h){add(h,n++)});
+      }
+      if(sg.length||!q){
+        head('Sagas vues',sg.length);
+        if(!sg.length)note('Aucune saga vue pour l’instant : les films tirés avec la roue d’une saga apparaîtront ici.');
+        var groups=[],byId={};
+        sg.forEach(function(h){if(!byId[h.ev]){byId[h.ev]={id:h.ev,items:[]};groups.push(byId[h.ev])}byId[h.ev].items.push(h)});
+        groups.forEach(function(g){
+          head(THEMES[g.id].emoji+' '+THEMES[g.id].name,g.items.length,true);
+          g.items.forEach(function(h){add(h,n++)});
+        });
+      }
+    }
     /* mode compact : une ligne par film (titre, note des viewers, demandeur, date) */
     if(histView==='list'){
       if(!shown.length){box.classList.remove('hlist');return}
       var hh=el('div','hlrow hlhead');
       ['Film','Note viewers','Demandé par','Date vu',''].forEach(function(t,i){hh.appendChild(el('span',i===4?'hlx':'',t))});
       box.appendChild(hh);
-      shown.forEach(function(h){
+      var addRow=function(h){
         var r=el('div','hlrow'+(h===nextH?' isnext':''));
         var tb=el('button','hlt');tb.type='button';tb.title=dispTitle(h.film);tb.onclick=function(){openFilm(h.film)};
         if(h.num)tb.appendChild(el('i','','n°'+h.num));
@@ -2310,10 +2347,11 @@ body.themed .vlink:hover,body.themed .vrow:hover .vt{color:var(--dk-ring);text-d
         r.appendChild(el('span',h.date?'':'hlnone',h.date?new Date(h.date).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}):'—'));
         var sx=el('span','hlx'),ed=el('button','soft hledit','Modifier');ed.type='button';ed.onclick=function(){openEdit(h.film)};sx.appendChild(ed);r.appendChild(sx);
         box.appendChild(r);
-      });
+      };
+      sections(addRow);
       return;
     }
-    shown.forEach(function(h,idx){
+    var addCard=function(h,idx){
       loadPoster(h.film);
       var c=el('div','hcard'+(h===nextH?' isnext':'')),src=posters[h.film];
       /* si la page est reconstruite pendant la cascade (affiche qui arrive), l'animation reprend là où elle en était */
@@ -2343,7 +2381,8 @@ body.themed .vlink:hover,body.themed .vrow:hover .vt{color:var(--dk-ring);text-d
       d.onclick=function(){var i=hist.indexOf(h);if(i>-1)hist.splice(i,1);histSave();histSig='';setNum();renderHistory()};
       var acts=el('div','hacts');acts.appendChild(ed);acts.appendChild(d);
       c.appendChild(acts);box.appendChild(c);
-    });
+    };
+    sections(addCard);
   }
   /* numéro du Cinédimanche en cours */
   var curNum=0;
