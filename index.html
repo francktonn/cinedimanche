@@ -849,14 +849,12 @@ html.dans-elmatte0{scrollbar-gutter:auto}
 .hsech{grid-column:1/-1;display:flex;align-items:baseline;gap:10px;margin:0;padding:2px 2px 0;font-size:19px;font-weight:800;letter-spacing:-.01em;color:var(--text)}
 .hsech small{font-size:12px;font-weight:600;letter-spacing:0;color:var(--muted);white-space:nowrap}
 .hsech::after{content:"";order:3;flex:1;height:1px;align-self:center;background:var(--line)}
-.hsech.sub{font-size:15px;font-weight:700;color:var(--muted)}
 .hsech:not(:first-child){margin-top:16px}
-/* sous le titre d'une saga, le badge du thème sur chaque film serait redondant */
-.hsech.sub~.hcard .evbadge,.hsech.sub~.hlrow .hlev{display:none}
-.hsemp{grid-column:1/-1;margin:0;font-size:13px;color:var(--muted)}
+/* dans la vue sagas, le titre du groupe dit déjà la saga : pas de badge sur chaque film */
+.hsaga .evbadge,.hsaga .hlev{display:none}
+.hsecrow{margin:0 0 12px}.hsecrow .hview{margin-left:0}
 .hlist .hsech{padding:16px 14px 8px;margin:0}
 .hlist .hsech:first-child{padding-top:8px}
-.hlist .hsemp{padding:0 14px 12px}
 .hlist{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden}
 .hlrow{display:grid;grid-template-columns:minmax(0,1fr) 150px 170px 140px;gap:12px;align-items:center;padding:11px 18px;border-bottom:1px solid var(--line);font-size:14px;color:#cfcddb}
 body.admin .hlrow{grid-template-columns:minmax(0,1fr) 150px 170px 140px 84px}
@@ -1334,6 +1332,7 @@ body.themed .vlink:hover,body.themed .vrow:hover .vt{color:var(--dk-ring);text-d
   </div>
   <p id="himpnote" class="hres" role="status" style="margin:-10px 0 18px"></p>
   <div class="hbanner" id="histbanner" hidden aria-label="Films déjà vus"></div>
+  <div class="hsecrow"><div class="hview" role="group" aria-label="Type de films"><button id="hsc" type="button">Cinédimanche</button><button id="hss" type="button">Sagas vues</button></div></div>
   <div class="hsearch">
     <input id="hq" type="search" placeholder="Rechercher un film ou un numéro de cinédimanche…" aria-label="Rechercher dans l’historique" autocomplete="off" maxlength="80">
     <span id="hres" class="hres" aria-live="polite"></span>
@@ -2221,8 +2220,9 @@ body.themed .vlink:hover,body.themed .vrow:hover .vt{color:var(--dk-ring);text-d
   }
   function tmdbSave(){try{localStorage.setItem('cine_tmdb',tmdbKey())}catch(e){}}
   /* ---- historique des films votés ---- */
-  var hist=[],histSig='',round=Date.now(),histQ='',bannerSig='',histView='grid';
+  var hist=[],histSig='',round=Date.now(),histQ='',bannerSig='',histView='grid',histSec='cine';
   try{if(localStorage.getItem('cine_hview')==='list')histView='list'}catch(e){}
+  try{if(localStorage.getItem('cine_hsec')==='saga')histSec='saga'}catch(e){}
   function showNotes(film,nt){
     var rt=nt.ratings||{},box=$('notelist');
     $('notetitle').textContent=film;
@@ -2276,9 +2276,13 @@ body.themed .vlink:hover,body.themed .vrow:hover .vt{color:var(--dk-ring);text-d
     if(typeof renderNext==='function'&&$('nextbox'))renderNext();
   }
   function renderHistory(){
-    var sig=hist.map(function(h){return h.film+'|'+h.by+'|'+h.date+'|'+h.num+'|'+(h.ev||'')+'|'+(posters[h.film]||'')}).join('§')+'|'+(tmdbKey()?1:0)+'|'+nextCurrent().t+'|'+histQ+'|'+ovrTs+'|'+histView;
+    var sig=hist.map(function(h){return h.film+'|'+h.by+'|'+h.date+'|'+h.num+'|'+(h.ev||'')+'|'+(posters[h.film]||'')}).join('§')+'|'+(tmdbKey()?1:0)+'|'+nextCurrent().t+'|'+histQ+'|'+ovrTs+'|'+histView+'|'+histSec;
     if(sig===histSig)return;
     histSig=sig;
+    var isSaga=function(h){return !!(h.ev&&THEMES[h.ev]&&THEMES[h.ev].cat==='saga')},nSaga=hist.filter(isSaga).length;
+    $('hsc').textContent='Cinédimanche · '+(hist.length-nSaga);$('hss').textContent='Sagas vues · '+nSaga;
+    $('hsc').classList.toggle('on',histSec!=='saga');$('hss').classList.toggle('on',histSec==='saga');
+    $('hsc').setAttribute('aria-pressed',histSec!=='saga');$('hss').setAttribute('aria-pressed',histSec==='saga');
     var box=$('histlist'),hkey=histQ+'|'+histView,hTop=(box._hkey===hkey)?box.scrollTop:0;box._hkey=hkey;box.innerHTML='';
     requestAnimationFrame(function(){box.scrollTop=hTop});scheduleFit();
     box.classList.toggle('hgrid',histView!=='list');box.classList.toggle('hlist',histView==='list');
@@ -2294,34 +2298,28 @@ body.themed .vlink:hover,body.themed .vrow:hover .vt{color:var(--dk-ring);text-d
     }
     /* bannière : tous les films déjà vus (le prochain film n'en fait pas partie) */
     renderBanner(sorted.filter(function(x){return x!==nextH}));
-    var shown=sorted.filter(function(h){return histMatch(h,histQ)});
-    $('hres').textContent=histQ.trim()?(shown.length+' résultat'+(shown.length>1?'s':'')+' sur '+sorted.length):'';
-    if(!shown.length)box.appendChild(el('p','empty-msg','Aucun film trouvé pour « '+histQ.trim()+' ».'));
-    /* deux sections : les Cinédimanche (roue classique et roues événement) et les sagas vues (films tirés avec la roue d'une saga, regroupés par saga) */
+    var inSec=sorted.filter(function(h){return isSaga(h)===(histSec==='saga')}),q0=histQ.trim();
+    var shown=inSec.filter(function(h){return histMatch(h,histQ)});
+    box.classList.toggle('hsaga',histSec==='saga');
+    $('hres').textContent=q0?(shown.length+' résultat'+(shown.length>1?'s':'')+' sur '+inSec.length):'';
+    if(!shown.length){
+      var other=q0?sorted.filter(function(h){return isSaga(h)!==(histSec==='saga')&&histMatch(h,histQ)}).length:0;
+      box.appendChild(el('p','empty-msg',q0
+        ?'Aucun film trouvé pour « '+q0+' »'+(histSec==='saga'?' dans les sagas vues.':' dans les Cinédimanche.')+(other?' '+other+' résultat'+(other>1?'s':'')+' dans '+(histSec==='saga'?'les Cinédimanche.':'les sagas vues.'):'')
+        :histSec==='saga'?'Aucune saga vue pour l’instant : les films tirés avec la roue d’une saga apparaîtront ici.':'Aucun Cinédimanche pour l’instant.'));
+    }
+    /* Cinédimanche : liste simple. Sagas vues : films regroupés par saga (roue d'une saga). Le bouton au-dessus de la recherche choisit laquelle voir. */
     function sections(add){
-      var isSaga=function(h){return !!(h.ev&&THEMES[h.ev]&&THEMES[h.ev].cat==='saga')};
-      var cine=shown.filter(function(h){return !isSaga(h)}),sg=shown.filter(isSaga),q=histQ.trim(),n=0;
-      function head(txt,count,sub){
-        var d=el('div','hsech'+(sub?' sub':''),txt);
-        d.appendChild(el('small','',count+' film'+(count>1?'s':'')));
+      var n=0;
+      if(histSec!=='saga'){shown.forEach(function(h){add(h,n++)});return}
+      var groups=[],byId={};
+      shown.forEach(function(h){if(!byId[h.ev]){byId[h.ev]={id:h.ev,items:[]};groups.push(byId[h.ev])}byId[h.ev].items.push(h)});
+      groups.forEach(function(g){
+        var d=el('div','hsech',THEMES[g.id].emoji+' '+THEMES[g.id].name);
+        d.appendChild(el('small','',g.items.length+' film'+(g.items.length>1?'s':'')));
         box.appendChild(d);
-      }
-      function note(t){box.appendChild(el('p','hsemp',t))}
-      if(cine.length||!q){
-        head('Cinédimanche',cine.length);
-        if(!cine.length)note('Aucun Cinédimanche pour l’instant.');
-        cine.forEach(function(h){add(h,n++)});
-      }
-      if(sg.length||!q){
-        head('Sagas vues',sg.length);
-        if(!sg.length)note('Aucune saga vue pour l’instant : les films tirés avec la roue d’une saga apparaîtront ici.');
-        var groups=[],byId={};
-        sg.forEach(function(h){if(!byId[h.ev]){byId[h.ev]={id:h.ev,items:[]};groups.push(byId[h.ev])}byId[h.ev].items.push(h)});
-        groups.forEach(function(g){
-          head(THEMES[g.id].emoji+' '+THEMES[g.id].name,g.items.length,true);
-          g.items.forEach(function(h){add(h,n++)});
-        });
-      }
+        g.items.forEach(function(h){add(h,n++)});
+      });
     }
     /* mode compact : une ligne par film (titre, note des viewers, demandeur, date) */
     if(histView==='list'){
@@ -3709,6 +3707,8 @@ body.themed .vlink:hover,body.themed .vrow:hover .vt{color:var(--dk-ring);text-d
   }
   $('hq').oninput=function(){histQ=this.value;histSig='';renderHistory()};
   function hViewSync(){$('hvgrid').classList.toggle('on',histView!=='list');$('hvlist').classList.toggle('on',histView==='list');$('hvgrid').setAttribute('aria-pressed',histView!=='list');$('hvlist').setAttribute('aria-pressed',histView==='list')}
+  function hSecSet(v){histSec=v;try{localStorage.setItem('cine_hsec',v)}catch(e){}histSig='';renderHistory()}
+  $('hsc').onclick=function(){hSecSet('cine')};$('hss').onclick=function(){hSecSet('saga')};
   function hViewSet(v){histView=v;try{localStorage.setItem('cine_hview',v)}catch(e){}hViewSync();histSig='';renderHistory()}
   $('hvgrid').onclick=function(){hViewSet('grid')};$('hvlist').onclick=function(){hViewSet('list')};hViewSync();
   /* ---- sauvegarde automatique dans historique.js (Chrome / Edge) ---- */
