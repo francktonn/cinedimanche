@@ -785,18 +785,54 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 }
 /* ===== affiché dans le menu d'elmatte0.fr : une seule barre, discrète ===== */
 .dans-elmatte0 .brand{display:none}
-/* dans l'iframe : le site parent a déjà sa barre d'onglets. Ici, une simple ligne de liens soulignés (sous-navigation), sans conteneur ni fond */
-.dans-elmatte0 nav{position:static;top:auto;width:100%;max-width:1060px;margin:6px auto 0;padding:0 16px;gap:4px 22px;flex-wrap:wrap;overflow:visible;white-space:normal;
-  background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+/* dans l'iframe : le site parent a déjà sa barre d'onglets. Ici, les liens sont remplacés par un menu radial :
+   un bouton compact dans la barre ouvre un cercle d'icônes (un satellite par onglet), le cercle central affiche l'onglet choisi. */
+.dans-elmatte0 nav{position:relative;top:auto;width:100%;max-width:1060px;margin:6px auto 0;padding:0 16px 8px;gap:10px;flex-wrap:nowrap;overflow:visible;white-space:nowrap;
+  background:none;border:0;border-radius:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
 .dans-elmatte0 .navpill{display:none}
 .dans-elmatte0 .spacer{flex:1 1 0;display:block}
-.dans-elmatte0 nav a,.dans-elmatte0 body.admin nav a{flex:none;padding:12px 2px 11px;font-size:14px;font-weight:600;color:var(--muted);background:transparent;border:0;border-bottom:2px solid transparent;border-radius:0;transition:color .2s,border-color .2s}
-.dans-elmatte0 nav a:hover{color:var(--text);background:transparent}
-.dans-elmatte0 nav.pilled a.on,.dans-elmatte0 nav a.on{background:transparent;color:#fff;font-weight:700;border-bottom-color:var(--violet)}
+/* les liens restent dans la page (le script s'en sert pour savoir quels onglets sont disponibles) mais ne se voient plus */
+.dans-elmatte0 nav a,.dans-elmatte0 body.admin nav a{position:absolute;width:1px;height:1px;padding:0;margin:0;overflow:hidden;clip-path:inset(50%);opacity:0;pointer-events:none;border:0}
 .dans-elmatte0 nav #dot{padding:6px 4px;font-size:12px;border-radius:0;min-height:0;background:transparent;border:0;color:var(--muted)}
 .dans-elmatte0 nav #dot.live{background:transparent;border:0;color:var(--text)}
 .dans-elmatte0 nav #adminbtn{padding:6px 4px;min-height:0;font-size:12px;border-radius:0;background:transparent;border:0;color:var(--muted)}
 .dans-elmatte0 nav #adminbtn:hover{background:transparent;color:var(--text)}
+/* bouton qui ouvre le menu radial */
+#radbtn{display:inline-flex;align-items:center;gap:10px;min-height:0;padding:5px 16px 5px 5px;border-radius:999px;cursor:pointer;font:inherit;font-size:14px;font-weight:700;color:var(--text);
+  background:color-mix(in srgb,var(--violet) 14%,var(--surface));border:1px solid color-mix(in srgb,var(--violet) 45%,transparent);box-shadow:none;transition:background .2s,border-color .2s}
+#radbtn:hover{background:color-mix(in srgb,var(--violet) 26%,var(--surface));border-color:var(--violet)}
+#radbtn .rb-ic{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--violet);color:#fff}
+#radbtn .rb-ic svg{width:17px;height:17px}
+/* menu radial */
+#rad{position:fixed;inset:0;z-index:90;display:grid;place-items:center;background:rgba(7,6,12,.86);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  opacity:0;visibility:hidden;transition:opacity .25s,visibility 0s .25s}
+#rad.on{opacity:1;visibility:visible;transition:opacity .25s}
+.rad-stage{--s:min(440px,92vw,92vh);--R:calc(var(--s)*.375);--d:calc(var(--s)*.17);--D:calc(var(--s)*.46);--rot:0deg;
+  position:relative;width:var(--s);height:var(--s);transform:scale(.9);transition:transform .4s cubic-bezier(.2,.9,.3,1.15)}
+#rad.on .rad-stage{transform:none}
+.rad-orbit{position:absolute;left:50%;top:50%;width:calc(var(--R)*2);height:calc(var(--R)*2);margin:calc(var(--R)*-1) 0 0 calc(var(--R)*-1);border-radius:50%;
+  border:1.5px dashed color-mix(in srgb,var(--violet) 34%,transparent);transform:rotate(var(--rot));transition:transform .6s cubic-bezier(.3,1.2,.4,1)}
+.rad-core{position:absolute;left:50%;top:50%;width:var(--D);height:var(--D);margin:calc(var(--D)*-.5) 0 0 calc(var(--D)*-.5);border-radius:50%;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--s)*.035);padding:0 11%;text-align:center;color:#fff;
+  background:radial-gradient(circle at 35% 22%,color-mix(in srgb,var(--violet) 62%,#fff),var(--violet) 55%,color-mix(in srgb,var(--violet) 72%,#3730a3));
+  box-shadow:0 0 0 1px rgba(255,255,255,.14) inset,0 0 calc(var(--s)*.15) color-mix(in srgb,var(--violet) 55%,transparent)}
+.rad-core b{font-size:calc(var(--s)*.056);font-weight:800;line-height:1.12;text-wrap:balance}
+.rad-go{min-height:0;padding:calc(var(--s)*.02) calc(var(--s)*.045);border-radius:999px;cursor:pointer;font:inherit;font-size:calc(var(--s)*.034);font-weight:700;color:#fff;
+  background:rgba(255,255,255,.14);border:1.5px solid rgba(255,255,255,.4);box-shadow:none;transition:background .2s}
+.rad-go:hover{background:rgba(255,255,255,.26)}
+.rad-dot{position:absolute;left:50%;top:calc(50% - var(--D)*.5 - var(--s)*.012);width:calc(var(--s)*.036);height:calc(var(--s)*.036);transform:translate(-50%,-50%);border-radius:50%;background:#fff;
+  box-shadow:0 0 0 calc(var(--s)*.011) color-mix(in srgb,var(--violet) 70%,transparent),0 0 0 calc(var(--s)*.024) color-mix(in srgb,var(--violet) 26%,transparent)}
+.rad-item{--a:0deg;position:absolute;left:50%;top:50%;width:var(--d);height:var(--d);margin:calc(var(--d)*-.5) 0 0 calc(var(--d)*-.5);padding:0;border:0;background:none;box-shadow:none;min-height:0;border-radius:50%;cursor:pointer;
+  transform:rotate(var(--a)) translateY(calc(var(--R)*-1)) rotate(calc(var(--a)*-1));transition:transform .6s cubic-bezier(.3,1.2,.4,1)}
+.rad-disc{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;color:color-mix(in srgb,var(--violet) 55%,#fff);background:var(--surface2);
+  border:1.5px solid color-mix(in srgb,var(--violet) 48%,transparent);transition:transform .4s cubic-bezier(.3,1.3,.5,1),background .25s,border-color .25s,color .25s,box-shadow .25s}
+.rad-disc svg{width:44%;height:44%}
+.rad-item:hover .rad-disc{border-color:var(--violet);background:color-mix(in srgb,var(--violet) 16%,var(--surface2))}
+.rad-item.on .rad-disc{transform:scale(1.22);color:#fff;background:var(--violet);border:2px solid #fff;box-shadow:0 0 0 calc(var(--s)*.027) color-mix(in srgb,var(--violet) 30%,transparent)}
+.rad-item:focus-visible{outline:none}
+.rad-item:focus-visible .rad-disc{outline:2px solid #fff;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){.rad-stage,.rad-orbit,.rad-item,.rad-disc{transition:none}}
+@media(max-height:420px){.rad-core b{font-size:calc(var(--s)*.05)}}
 .dans-elmatte0 .astage{--navh:56px}
 /* ===== historique : mode compact (liste) ===== */
 .hview{display:inline-flex;gap:4px;padding:4px;margin-left:auto;background:var(--surface);border:1px solid var(--line);border-radius:12px}
@@ -4873,6 +4909,7 @@ body.themed .vlink:hover,body.themed .vrow:hover .vt{color:var(--dk-ring);text-d
     if(t==='saga')renderSaga();
     applyLook();
     movePill(true);fitTop();scheduleFit();
+    if(window.radSync)window.radSync();
     if(tabChanged)playTabAnim(tabDir);
     if(t==='historique')cascade('histlist');
     if(t==='letterboxd')cascade('lblist');
@@ -4884,6 +4921,88 @@ body.themed .vlink:hover,body.themed .vrow:hover .vt{color:var(--dk-ring);text-d
     try{history.replaceState(null,'','#'+t)}catch(err){}
   }});
   window.addEventListener('hashchange',function(){setTab(location.hash.slice(1))});
+  /* ---- menu radial (affiché uniquement dans l'iframe d'elmatte0.fr, à la place de la barre d'onglets) ---- */
+  (function(){
+    if(!document.documentElement.classList.contains('dans-elmatte0'))return;
+    var S='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+    var ICONS={
+      accueil:S+'<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg>',
+      prochain:S+'<path d="M5 5l9 7-9 7z"/><path d="M18.5 5v14"/></svg>',
+      historique:S+'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
+      letterboxd:S+'<circle cx="6.3" cy="12" r="3.6"/><circle cx="12" cy="12" r="3.6"/><circle cx="17.7" cy="12" r="3.6"/></svg>',
+      saga:S+'<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 12.5 9 5 9-5"/><path d="m3 17 9 5 9-5"/></svg>',
+      rubis:S+'<path d="M6 4h12l3.5 5L12 20.5 2.5 9z"/><path d="M2.5 9h19M9.5 4 8 9l4 11.5L16 9l-1.5-5"/></svg>',
+      admin:S+'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>',
+      roue:S+'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="1.8"/><path d="M12 3.5v6.7M12 13.8v6.7M3.5 12h6.7M13.8 12h6.7"/></svg>'
+    };
+    function icon(t){return ICONS[t]||ICONS.accueil}
+    function label(t){for(var i=0;i<navLinks.length;i++)if(navLinks[i].getAttribute('href')==='#'+t)return navLinks[i].textContent.trim();return t}
+    function go(t){setTab(t);window.scrollTo(0,0);try{history.replaceState(null,'','#'+t)}catch(err){}}
+    /* les liens de la barre ne servent plus qu'à savoir quels onglets existent : on les sort de l'ordre de tabulation */
+    [].forEach.call(navLinks,function(a){a.tabIndex=-1;a.setAttribute('aria-hidden','true')});
+
+    var btn=document.createElement('button');btn.type='button';btn.id='radbtn';
+    btn.setAttribute('aria-haspopup','dialog');btn.setAttribute('aria-expanded','false');
+    navEl.insertBefore(btn,navEl.querySelector('.spacer'));
+    var rad=document.createElement('div');rad.id='rad';rad.setAttribute('role','dialog');rad.setAttribute('aria-modal','true');rad.setAttribute('aria-label','Choisir un onglet');
+    rad.innerHTML='<div class="rad-stage"><div class="rad-orbit"></div><div class="rad-dot"></div>'+
+      '<div class="rad-core"><b aria-live="polite"></b><button type="button" class="rad-go">Ouvrir →</button></div></div>';
+    document.body.appendChild(rad);
+    var stage=rad.querySelector('.rad-stage'),title=rad.querySelector('.rad-core b'),goBtn=rad.querySelector('.rad-go');
+    var list=[],nodes=[],sel=0,rot=0;
+
+    function avail(){
+      return [].filter.call(navLinks,function(a){return getComputedStyle(a).display!=='none'}).map(function(a){var t=a.getAttribute('href').slice(1);return{t:t,label:label(t)}});
+    }
+    function select(i){
+      var n=list.length,step=360/n;sel=((i%n)+n)%n;
+      /* rotation continue : on prend toujours le chemin le plus court pour amener l'onglet choisi en haut */
+      rot=-sel*step+360*Math.round((rot+sel*step)/360);
+      stage.style.setProperty('--rot',rot+'deg');
+      nodes.forEach(function(b,j){
+        b.style.setProperty('--a',(j*step+rot)+'deg');
+        b.classList.toggle('on',j===sel);
+        if(j===sel)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current');
+      });
+      title.textContent=list[sel].label;
+    }
+    function build(){
+      list=avail();
+      [].slice.call(stage.querySelectorAll('.rad-item')).forEach(function(n){n.remove()});
+      nodes=list.map(function(it,j){
+        var b=document.createElement('button');b.type='button';b.className='rad-item';
+        b.title=it.label;b.setAttribute('aria-label',it.label);
+        b.innerHTML='<span class="rad-disc">'+icon(it.t)+'</span>';
+        b.onclick=function(){if(j===sel)close(it.t);else select(j)};
+        stage.appendChild(b);return b;
+      });
+      var cur=0;list.forEach(function(it,j){if(it.t===curTab)cur=j});
+      select(cur);
+    }
+    function open(){
+      build();rad.classList.add('on');btn.setAttribute('aria-expanded','true');
+      if(nodes[sel])nodes[sel].focus({preventScroll:true});
+    }
+    function close(t){
+      rad.classList.remove('on');btn.setAttribute('aria-expanded','false');
+      if(t&&t!==curTab)go(t);
+      btn.focus({preventScroll:true});
+    }
+    btn.onclick=function(){rad.classList.contains('on')?close():open()};
+    goBtn.onclick=function(){close(list[sel]&&list[sel].t)};
+    rad.addEventListener('click',function(e){if(e.target===rad)close()});
+    document.addEventListener('keydown',function(e){
+      if(!rad.classList.contains('on'))return;
+      if(e.key==='Escape'){close()}
+      else if(e.key==='ArrowRight'||e.key==='ArrowDown'){e.preventDefault();select(sel+1);nodes[sel].focus({preventScroll:true})}
+      else if(e.key==='ArrowLeft'||e.key==='ArrowUp'){e.preventDefault();select(sel-1);nodes[sel].focus({preventScroll:true})}
+    });
+    /* le bouton de la barre montre l'onglet en cours */
+    window.radSync=function(){
+      btn.innerHTML='<span class="rb-ic">'+icon(curTab)+'</span><span>'+label(curTab)+'</span>';
+      btn.setAttribute('aria-label','Menu : '+label(curTab));
+    };
+  })();
   /* à l'arrivée sur le site : toujours l'accueil, tout en haut (scène 01) */
   try{if('scrollRestoration' in history)history.scrollRestoration='manual'}catch(e){}
   try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
