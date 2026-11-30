@@ -7,6 +7,7 @@
 /* affiché dans le menu d'elmatte0.fr (iframe) : on cache le logo et on rend la barre discrète */
 try{if(window.self!==window.top)document.documentElement.classList.add('dans-elmatte0')}catch(e){document.documentElement.classList.add('dans-elmatte0')}
 </script>
+<script src="noel.js"></script>
 <title>Cinédimanche – La roue</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -858,6 +859,7 @@ body:not(.admin) .rdadm,body:not(.admin) .rdpick{display:none!important}
   #rddraw{flex:1 1 100%}
 }
 </style>
+<link rel="stylesheet" href="noel.css">
 </head>
 <body>
 <div id="accglow" aria-hidden="true"></div>
@@ -1197,6 +1199,8 @@ body:not(.admin) .rdadm,body:not(.admin) .rdpick{display:none!important}
 <script>
 (function(){
   var COLORS=['#6d28d9','#a855f7','#be185d','#ec4899','#4c1d95','#c026d3'];
+  var NCOLORS=['#b3122a','#13793f','#d8283c','#0c5a30','#8f0f22','#1c9650']; /* skin Noël */
+  window.addEventListener('noelchange',function(){draw()});
   var MAX=3,players=[],winners=[],rot=0,spinning=false,ws=null,hl=null,casc={t:0};
   var $=function(id){return document.getElementById(id)};
   var cv=$('wheel'),ctx=cv.getContext('2d');
@@ -1216,20 +1220,21 @@ body:not(.admin) .rdadm,body:not(.admin) .rdpick{display:none!important}
     var W=cv.width,c=W/2,R=c-22;
     ctx.clearRect(0,0,W,W);
     ctx.save();ctx.translate(c,c);
-    var g=ctx.createLinearGradient(-c,-c,c,c);g.addColorStop(0,'#a56bff');g.addColorStop(1,'#f472b6');
+    var N=document.documentElement.classList.contains('noel'),PAL=N?NCOLORS:COLORS;
+    var g=ctx.createLinearGradient(-c,-c,c,c);g.addColorStop(0,N?'#ffe08a':'#a56bff');g.addColorStop(1,N?'#e8a317':'#f472b6');
     ctx.beginPath();ctx.arc(0,0,R+14,0,7);ctx.fillStyle=g;ctx.fill();
     var n=players.length;
     if(!n){
-      ctx.beginPath();ctx.arc(0,0,R,0,7);ctx.fillStyle='#12111a';ctx.fill();
-      ctx.fillStyle='#8a8798';ctx.textAlign='center';ctx.font='600 38px '+FONT;
+      ctx.beginPath();ctx.arc(0,0,R,0,7);ctx.fillStyle=N?'#0e1e17':'#12111a';ctx.fill();
+      ctx.fillStyle=N?'#8fa89a':'#8a8798';ctx.textAlign='center';ctx.font='600 38px '+FONT;
       ctx.fillText('En attente de participants…',0,12);
     }else{
       var seg=Math.PI*2/n;ctx.rotate(rot);
       for(var i=0;i<n;i++){
         ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,R,i*seg,(i+1)*seg);ctx.closePath();
-        ctx.fillStyle=COLORS[i%COLORS.length];ctx.fill();
+        ctx.fillStyle=PAL[i%PAL.length];ctx.fill();
         if(hl&&hl.idx!==i){ctx.fillStyle='rgba(7,6,12,'+(0.68*hl.k)+')';ctx.fill()}
-        if(n>1){ctx.strokeStyle='#07060c';ctx.lineWidth=3;ctx.stroke()}
+        if(n>1){ctx.strokeStyle=N?'#06110c':'#07060c';ctx.lineWidth=3;ctx.stroke()}
         if(n<=80){
           ctx.save();ctx.rotate((i+.5)*seg);ctx.textAlign='right';ctx.fillStyle='#fff';
           var fs=Math.max(14,Math.min(44,R*seg*.55));ctx.font='700 '+fs+'px '+FONT;
@@ -1241,7 +1246,7 @@ body:not(.admin) .rdadm,body:not(.admin) .rdpick{display:none!important}
       if(hl){
         var wi=hl.idx,rr=R+8*hl.k+9*hl.k*hl.p;
         ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,rr,wi*seg,(wi+1)*seg);ctx.closePath();
-        ctx.fillStyle=g;ctx.fill();
+        ctx.fillStyle=N?'#ef233c':g;ctx.fill();
         ctx.lineWidth=4;ctx.strokeStyle='#fff';ctx.stroke();
         ctx.save();ctx.rotate((wi+.5)*seg);ctx.textAlign='right';ctx.fillStyle='#fff';
         var wf=Math.max(16,Math.min(50,R*seg*.6));ctx.font='800 '+wf+'px '+FONT;
@@ -1250,8 +1255,8 @@ body:not(.admin) .rdadm,body:not(.admin) .rdpick{display:none!important}
       }
     }
     ctx.restore();
-    ctx.beginPath();ctx.arc(c,c,52,0,7);ctx.fillStyle='#07060c';ctx.fill();
-    ctx.lineWidth=8;ctx.strokeStyle='#a56bff';ctx.stroke();
+    ctx.beginPath();ctx.arc(c,c,52,0,7);ctx.fillStyle=N?'#06110c':'#07060c';ctx.fill();
+    ctx.lineWidth=8;ctx.strokeStyle=N?'#f7c948':'#a56bff';ctx.stroke();
   }
 
   var TIMER=120,endAt=0,tick=null,wasOpen=false,fsUs=false;
@@ -1876,14 +1881,14 @@ body:not(.admin) .rdadm,body:not(.admin) .rdpick{display:none!important}
     pointerEl.animate([{transform:'translateX(-50%) rotate(-26deg)'},{transform:'translateX(-50%) rotate(0deg)'}],{duration:130,easing:'ease-out'});
   }
   /* confettis */
-  var confCv=null,confP=[],confRaf=0,CONF=['#a56bff','#f472b6','#ffffff','#f5c518','#7c3aed'];
+  var confCv=null,confP=[],confRaf=0,CONF=['#a56bff','#f472b6','#ffffff','#f5c518','#7c3aed'],CONFN=['#e0364a','#2fa866','#ffffff','#f5c518','#ff8fa0','#8be0a8'];
   function confetti(n,ox,oy){
     if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
     if(!confCv){confCv=document.createElement('canvas');confCv.id='confetti';document.body.appendChild(confCv)}
     confCv.width=window.innerWidth;confCv.height=window.innerHeight;
     for(var i=0;i<n;i++){
       var a=-Math.PI/2+(Math.random()-.5)*1.5,s=6+Math.random()*10;
-      confP.push({x:ox,y:oy,vx:Math.cos(a)*s,vy:Math.sin(a)*s,w:6+Math.random()*7,h:4+Math.random()*5,r:Math.random()*6.28,vr:(Math.random()-.5)*.35,c:CONF[i%CONF.length],t:Math.random()*6.28});
+      confP.push({x:ox,y:oy,vx:Math.cos(a)*s,vy:Math.sin(a)*s,w:6+Math.random()*7,h:4+Math.random()*5,r:Math.random()*6.28,vr:(Math.random()-.5)*.35,c:(function(a){return a[i%a.length]})(document.documentElement.classList.contains('noel')?CONFN:CONF),t:Math.random()*6.28});
     }
     if(!confRaf)confRaf=requestAnimationFrame(confStep);
   }
@@ -3350,9 +3355,13 @@ body:not(.admin) .rdadm,body:not(.admin) .rdpick{display:none!important}
       });
     });
     /* roue : 10 parts */
-    var COL=['#6d28d9','#a855f7','#be185d','#ec4899','#4c1d95','#c026d3'],st=[],K=12;
-    for(var i=0;i<K;i++)st.push(COL[i%COL.length]+' '+(i*360/K)+'deg '+((i+1)*360/K)+'deg');
-    $('awheel').style.background='conic-gradient('+st.join(',')+')';
+    var COL=['#6d28d9','#a855f7','#be185d','#ec4899','#4c1d95','#c026d3'],NCOL=['#b3122a','#13793f','#d8283c','#0c5a30','#8f0f22','#1c9650'],K=12;
+    function paintAW(){
+      var P=document.documentElement.classList.contains('noel')?NCOL:COL,st=[];
+      for(var i=0;i<K;i++)st.push(P[i%P.length]+' '+(i*360/K)+'deg '+((i+1)*360/K)+'deg');
+      $('awheel').style.background='conic-gradient('+st.join(',')+')';
+    }
+    paintAW();window.addEventListener('noelchange',paintAW);
     var msgs=[].slice.call($('amsgs').children),slots=[].slice.call($('aslots').children),winEls=[].slice.call($('awin').children);
     var mq=$('amq'),glow=$('aglow'),ring=$('atring');
     function two(n){return n<10?'0'+n:''+n}

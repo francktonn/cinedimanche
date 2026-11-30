@@ -1,0 +1,144 @@
+/* ==========================================================================
+   Skin Noël du Cinédimanche.
+   Tout est limité à  html.noel  : sans cette classe, le site ne change pas d'un pixel.
+   La classe est posée / retirée par noel.js (bouton 🎄 dans la barre).
+   Palette : nuit de sapin, rouge houx, or, blanc neige.
+   ========================================================================== */
+
+html.noel{
+  --bg:#06110c;--surface:#0e1e17;--surface2:#142a20;--line:#25402f;
+  --text:#f7f3ea;--muted:#8fa89a;
+  --violet:#ef4458;--pink:#ffb347;--gold:#f7c948;--silver:#cfd8dc;--bronze:#d08a4a;
+  --neon:#ff5468;--neon-soft:rgba(255,84,104,.5);
+  --nx-text:#ff7b8a;                                         /* petits titres / numéros */
+  --nx-grad-text:linear-gradient(135deg,#ff5468 10%,#ffd36b 100%);   /* gros titres */
+  --nx-btn:linear-gradient(135deg,#e0364a,#a8142b);          /* boutons à texte blanc */
+  --nx-gold:linear-gradient(135deg,#ffe08a,#f2b13a);         /* pastilles à texte sombre */
+  --nx-bar:linear-gradient(90deg,#e0364a,#ffb347);
+  color-scheme:dark;
+}
+
+/* ---------- fond ---------- */
+html.noel body::before{
+  background:
+    radial-gradient(ellipse 56% 40% at 50% 0%,rgba(224,54,74,.20),transparent 70%),
+    radial-gradient(ellipse 38% 34% at 0% 24%,rgba(47,168,102,.13),transparent 70%),
+    radial-gradient(ellipse 38% 34% at 100% 30%,rgba(47,168,102,.10),transparent 70%)}
+/* congère de neige en bas de l'écran */
+html.noel body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:80px;z-index:1;pointer-events:none;
+  background:radial-gradient(ellipse 70% 100% at 50% 100%,rgba(255,255,255,.13),transparent 72%)}
+html.noel body.big::after{display:none}
+
+/* ---------- barre de navigation ---------- */
+html.noel nav{border-color:rgba(255,255,255,.14)}
+html.noel nav a:focus-visible,html.noel button:focus-visible,html.noel input:focus-visible{outline-color:#ff5468}
+html.noel nav a.on,html.noel .navpill{background:linear-gradient(180deg,#fff,#efe9dc)}
+html.noel nav #dot i{background:#ef6a77;box-shadow:0 0 0 3px rgba(239,106,119,.18)}
+html.noel nav #dot.live i{background:#5fd08d;box-shadow:0 0 0 3px rgba(95,208,141,.2)}
+html.noel.dans-elmatte0 nav a.on{border-bottom-color:#ff5468}
+/* bonnet de Père Noël sur le logo */
+html.noel .brand{position:relative}
+html.noel .brand::before{content:"";position:absolute;left:-5px;top:-9px;width:22px;height:19px;z-index:2;pointer-events:none;transform:rotate(-16deg);
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 19'%3E%3Cpath d='M2 15C3 7 9 2 17 3c-3 1-4 3-4 5 3 1 5 4 6 7z' fill='%23e0364a'/%3E%3Crect x='1' y='13' width='19' height='5' rx='2.5' fill='%23fff'/%3E%3Ccircle cx='17.5' cy='3.5' r='2.8' fill='%23fff'/%3E%3C/svg%3E") no-repeat center/contain}
+html.noel.dans-elmatte0 .brand::before{display:none}
+@media(max-width:760px){html.noel .brand::before{top:-4px;left:-3px;width:18px;height:15px}}
+/* bouton d'activation (ajouté par noel.js) */
+nav #noelbtn{padding:8px 12px;font-size:13px;border-radius:999px;white-space:nowrap;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);color:#a9a8b6;line-height:1}
+nav #noelbtn:hover{background:rgba(255,255,255,.13);color:#fff}
+nav #noelbtn .nb-i{display:inline-block;filter:grayscale(1);opacity:.65;transition:filter .2s,opacity .2s}
+html.noel nav #noelbtn{background:rgba(224,54,74,.20);border-color:rgba(255,120,135,.45);color:#fff}
+html.noel nav #noelbtn .nb-i{filter:none;opacity:1}
+.dans-elmatte0 nav #noelbtn{padding:6px 4px;min-height:0;font-size:12px;border-radius:0;background:transparent;border:0}
+html.noel.dans-elmatte0 nav #noelbtn{background:transparent;border:0}
+
+/* ---------- gros titres en dégradé rouge → or ---------- */
+html.noel h1,html.noel #rubis p,html.noel .modal h2,html.noel .agrad{background-image:var(--nx-grad-text)}
+html.noel .chip{background:rgba(224,54,74,.16);color:var(--nx-text)}
+html.noel .akick{color:#ff7b8a}
+html.noel .apara .w.hl{color:#ffd36b}
+html.noel .hcard .hnum,html.noel .hlt i,html.noel .fsec h4,html.noel .rdsec h4,
+html.noel body:not(.hasacc) .nextinfo .nnum{color:var(--nx-text)}
+
+/* ---------- boutons ---------- */
+html.noel #spin,html.noel #rddraw{background-image:var(--nx-btn);color:#fff;box-shadow:0 10px 40px rgba(224,54,74,.38)}
+html.noel .aslots i.on{background-image:var(--nx-btn)}
+html.noel .awinner,html.noel .alb-av,html.noel .acta a.pri,html.noel .rdchip.on,html.noel .rdpick,html.noel .vpav{background-image:var(--nx-gold);color:#2a1a05}
+html.noel .acta a:hover{background:#1c3629}
+html.noel .stab.on,html.noel .hview button.on{background:#f7f3ea}
+html.noel .abar i,html.noel .vfill{background-image:var(--nx-bar)}
+html.noel .vrow.lead .vfill{box-shadow:0 0 14px rgba(255,120,80,.6)}
+html.noel .avc.win{box-shadow:0 0 0 2px #ffd36b,0 14px 50px rgba(247,201,72,.28)}
+html.noel .arew{background:rgba(224,54,74,.14);border-color:rgba(255,100,118,.45);color:#ffc2c9}
+html.noel select option{background:#142a20}
+html.noel .rdchip:hover{border-color:#ff5468}
+@media (prefers-reduced-motion:no-preference){
+  html.noel #names li.new{animation:flashnoel 1.4s ease-out}
+}
+@keyframes flashnoel{0%{background:linear-gradient(135deg,#e0364a,#a8142b);color:#fff;transform:scale(1.2)}100%{transform:none}}
+
+/* ---------- roues ---------- */
+html.noel .wheelwrap{box-shadow:0 0 120px rgba(224,54,74,.30)}
+html.noel .awheel{box-shadow:0 0 0 6px rgba(247,201,72,.28),0 20px 80px rgba(224,54,74,.38)}
+html.noel .ahub{border-color:#f7c948}
+html.noel #agr stop:first-child{stop-color:#ff5468}
+html.noel #agr stop:last-child{stop-color:#ffd36b}
+html.noel .amsgs .amsg:nth-child(1) u{color:#ff7b8a!important}
+html.noel .amsgs .amsg:nth-child(2) u{color:#ffd36b!important}
+html.noel .aglow{background:
+  radial-gradient(circle at var(--gx,30%) var(--gy,40%),rgba(224,54,74,.26),transparent 38%),
+  radial-gradient(circle at calc(100% - var(--gx,30%)) calc(100% - var(--gy,40%)),rgba(47,168,102,.20),transparent 40%)}
+html.noel body.big .wheelcol{background:radial-gradient(ellipse 70% 40% at 50% 0%,rgba(224,54,74,.22),transparent 70%),var(--bg)}
+
+/* ---------- fenêtres (fond assombri vert nuit) ---------- */
+html.noel #overlay,html.noel #botdlg{background:rgba(4,12,8,.92)}
+html.noel #notedlg,html.noel #admdlg{background:rgba(4,12,8,.72)}
+html.noel #filmdlg,html.noel #viewerdlg,html.noel #editdlg{background:rgba(4,12,8,.8)}
+html.noel .filmbox{box-shadow:0 20px 60px rgba(0,0,0,.65),0 0 40px rgba(224,54,74,.18)}
+html.noel .fcover{box-shadow:0 0 18px rgba(255,84,104,.45),0 10px 30px rgba(0,0,0,.5)}
+html.noel .flycover{box-shadow:0 0 18px rgba(255,84,104,.5),0 24px 60px rgba(0,0,0,.65)}
+
+/* ---------- affiches, cartes, survols : néon rouge ---------- */
+html.noel .nextbadge{color:#fff;background:linear-gradient(135deg,#e0364a,#a8142b)}
+html.noel .hcard.isnext .poster{box-shadow:0 0 0 1px var(--violet),0 0 18px rgba(255,84,104,.5),0 10px 30px rgba(0,0,0,.5)}
+html.noel .hlrow.isnext{background:rgba(224,54,74,.10)}
+html.noel .hlt .hlnext,html.noel .admbadge.next{background:rgba(255,179,71,.14);color:#ffd36b;border-color:rgba(255,179,71,.4)}
+html.noel .admbadge{background:rgba(224,54,74,.15);color:#ffb3bc;border-color:rgba(255,100,118,.35)}
+@media (hover:hover){
+  html.noel .lbgrid .lbcard:hover{background:radial-gradient(circle 190px at var(--sx,50%) var(--sy,50%),rgba(224,54,74,.26),transparent 70%),var(--surface2)}
+  html.noel #participants:hover,html.noel #pollres:hover,html.noel #pageres:hover{background:radial-gradient(circle 240px at var(--sx,50%) var(--sy,50%),rgba(224,54,74,.16),transparent 70%),var(--surface)}
+  html.noel .poster:hover,html.noel .poster:focus-visible{
+    box-shadow:0 0 0 1px var(--neon),0 0 10px 1px var(--neon),0 0 24px 4px var(--neon-soft),0 0 60px 10px rgba(224,54,74,.3),0 16px 36px rgba(0,0,0,.6)}
+  html.noel .lbcard:hover,html.noel .lbcard:focus-visible{
+    box-shadow:0 0 0 1px var(--neon),0 0 10px 1px var(--neon),0 0 26px 4px var(--neon-soft),0 0 60px 10px rgba(224,54,74,.22),inset 0 0 18px rgba(224,54,74,.12)}
+}
+
+/* ---------- barres de défilement ---------- */
+html.noel #overlay::-webkit-scrollbar-thumb,html.noel .botscroll::-webkit-scrollbar-thumb,html.noel #notelist::-webkit-scrollbar-thumb,
+html.noel #noterevs::-webkit-scrollbar-thumb,html.noel .notecols::-webkit-scrollbar-thumb,html.noel .filmbox::-webkit-scrollbar-thumb,
+html.noel #names::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#ff6b7a,#a8142b);background-clip:padding-box}
+@supports not selector(::-webkit-scrollbar){
+  html.noel #overlay,html.noel .botscroll,html.noel #notelist,html.noel #noterevs,html.noel .notecols,html.noel .filmbox,html.noel #names{scrollbar-color:#e0364a transparent}
+}
+
+/* ==========================================================================
+   Décors ajoutés par noel.js (guirlande, neige) — n'existent que quand le skin est actif
+   ========================================================================== */
+#noel-snow{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+#noel-lights{position:fixed;left:0;right:0;top:0;height:30px;z-index:6;pointer-events:none;overflow:hidden}
+#noel-lights i{position:absolute;inset:0;background-repeat:repeat-x;background-size:150px 30px}
+#noel-lights .l1{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='30' viewBox='0 0 150 30'%3E%3Cpath d='M0 0Q37.5 26 75 0Q112.5 26 150 0' fill='none' stroke='%23123a24' stroke-width='2'/%3E%3Ccircle cx='20' cy='15.2' r='5' fill='%23ff3b4e'/%3E%3Ccircle cx='95' cy='15.2' r='5' fill='%23ffc83a'/%3E%3C/svg%3E")}
+#noel-lights .l2{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='30' viewBox='0 0 150 30'%3E%3Ccircle cx='55' cy='15.2' r='5' fill='%2335d07f'/%3E%3Ccircle cx='130' cy='15.2' r='5' fill='%2368b8ff'/%3E%3C/svg%3E");filter:drop-shadow(0 0 5px rgba(255,255,255,.35))}
+#noel-lights .l1{filter:drop-shadow(0 0 5px rgba(255,200,120,.45))}
+@media (prefers-reduced-motion:no-preference){
+  #noel-lights .l1{animation:nltw 2.6s ease-in-out infinite alternate}
+  #noel-lights .l2{animation:nltw 2.6s ease-in-out -1.3s infinite alternate}
+}
+@keyframes nltw{from{opacity:1}to{opacity:.35}}
+html.dans-elmatte0 #noel-lights{display:none}   /* dans le menu du site parent : pas de guirlande */
+@media(max-width:760px){#noel-lights{height:22px}#noel-lights i{background-size:110px 22px}}
+@media print{#noel-snow,#noel-lights{display:none}}
+
+/* cases à cocher, curseurs… */
+html.noel{accent-color:#e0364a}
+/* barre admin déjà bien remplie : bouton Noël plus compact */
+body.admin nav #noelbtn{padding:8px 9px}
