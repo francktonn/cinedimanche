@@ -1345,6 +1345,9 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
     var k=tied[Math.floor(rand(tied.length))];
     var vnum=roundNum();
     result={k:k,counts:p.counts.slice(),total:total,tie:total>0&&tied.length>1,num:vnum};showAll=false;
+    /* le film gagnant devient le prochain film : on retire toute sélection manuelle précédente */
+    try{localStorage.removeItem('cine_next')}catch(e){}
+    nextSig='';
     histAdd(films[k],winners[k],Date.now(),round,vnum);
     poll=null;pollNote('Vote terminé.');render();cineSync(films[k],winners[k],vnum);
     confetti(140,window.innerWidth/2,window.innerHeight*.8);
@@ -2616,7 +2619,15 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
     var ne=el('div','nextedit'),ni=el('input');
     ni.type='text';ni.maxLength=80;ni.autocomplete='off';ni.placeholder='Choisir un autre film (ex : Titre (2019))';ni.setAttribute('aria-label','Autre film');
     var nb=el('button','soft','Définir comme prochain film');
-    function setNext(){var t=ni.value.trim();if(!t)return;try{localStorage.setItem('cine_next',t.slice(0,80))}catch(e){}touch();nextSig='';renderNext()}
+    function setNext(){
+      var t=ni.value.trim().slice(0,80);if(!t)return;
+      /* un film choisi à la main entre aussi dans l'historique (sinon on ne peut ni le modifier ni le voir dans la liste) */
+      var low=t.toLowerCase(),ex=hist.filter(function(x){return x.film.toLowerCase()===low})[0];
+      if(ex)t=ex.film;
+      try{localStorage.setItem('cine_next',t)}catch(e){}
+      if(!ex){histAdd(t,'',0,0,autoNum());return}
+      touch();nextSig='';renderNext();
+    }
     nb.onclick=setNext;ni.onkeydown=function(e){if(e.key==='Enter')setNext()};
     ne.appendChild(ni);ne.appendChild(nb);
     if(cur.t){var em=el('button','soft','✎ Modifier les infos du film');em.type='button';em.onclick=function(){openEdit(cur.t)};ne.appendChild(em)}
@@ -2838,11 +2849,13 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   function closeEdit(){edTitle='';$('editdlg').classList.remove('on')}
   function edSave(){
     var t=edTitle,h=histEntry(t);if(!t)return;
+    var created=false;
+    if(!h){h={film:t,by:'',date:0,round:0,num:autoNum()};hist.unshift(h);histSig='';created=true}
     var pv=edPoster.trim();
     if(pv&&!/^(https:\/\/|data:image\/)/.test(pv)){edMsg('L’affiche doit être une URL https:// ou une image téléversée.',true);return}
     var tm=parseInt(edv('edtmdb'),10)||0;
     if(h){
-      h.num=parseInt(edv('ednum'),10)||0;
+      h.num=parseInt(edv('ednum'),10)||(created?h.num:0);
       h.by=edv('edby').slice(0,40);
       var dv=edv('eddate');h.date=dv?new Date(dv+'T12:00:00').getTime():0;
       histSave();setNum();
