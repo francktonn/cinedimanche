@@ -812,6 +812,51 @@ body:not(.admin) .hlrow>.hlx{display:none}
   .hlrow>span:nth-child(2),.hlrow>span:nth-child(4){text-align:right}
   .hlrow>.hlx{grid-column:1/-1;text-align:left}
 }
+/* ===== onglet Aléatoire ===== */
+body.tab-rand .hero,body.tab-rand #roue,body.tab-rand #resultsec,body.tab-rand footer{display:none}
+body:not(.tab-rand) #aleatoire{display:none}
+#aleatoire{padding-top:44px;padding-bottom:50px}
+select{font:inherit;font-size:14px;font-weight:500;color:var(--text);background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:11px 14px;min-width:0}
+select option{background:#181722;color:var(--text)}
+.edl select{flex:none;width:100%}
+.rdbox{display:flex;flex-direction:column;gap:20px;padding:20px;background:var(--surface);border:1px solid var(--line);border-radius:18px}
+.rdsec h4{margin:0 0 10px;font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#a56bff}
+.rdsec h4 small{text-transform:none;letter-spacing:0;font-weight:600;color:var(--muted)}
+.rdchips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.rdchip{padding:8px 14px;min-height:0;font-size:13px;border-radius:999px;background:var(--surface2);color:var(--muted);border:1px solid var(--line)}
+.rdchip:hover{color:var(--text);border-color:var(--violet)}
+.rdchip.on{background:linear-gradient(135deg,#a56bff,#f472b6);color:#0b0a10;border-color:transparent}
+.rdmodel{max-width:340px}
+.rdfields{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
+.rdact{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:18px 0 6px}
+#rddraw{font-size:16px;font-weight:800;padding:14px 26px;border-radius:14px;background:linear-gradient(135deg,#a56bff,#f472b6);color:#fff;box-shadow:0 10px 36px rgba(168,85,247,.3)}
+#rdst{min-height:1.4em;margin:6px 0 0}
+.rdhint{margin:4px 0 0;color:var(--muted);font-size:12px;line-height:1.5;max-width:70ch}
+.rdby{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:18px 0 0;font-size:13px;font-weight:600;color:var(--muted)}
+.rdby input{flex:0 1 240px}
+body:not(.admin) .rdadm,body:not(.admin) .rdpick{display:none!important}
+.rdgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;margin-top:22px}
+.rdcard{display:flex;gap:16px;min-width:0;padding:16px;background:var(--surface);border:1px solid var(--line);border-radius:16px}
+.rdcard .poster{flex:none;width:112px;margin:0}
+.rdinfo{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:6px}
+.rdinfo h3{margin:0;font-size:18px;font-weight:800;letter-spacing:-.02em;line-height:1.2;overflow-wrap:anywhere}
+.rdinfo h3 small{color:var(--muted);font-weight:600;font-size:14px;margin-left:6px}
+.rdgen{color:var(--muted);font-size:12px}
+.rdrate{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:13px;font-weight:700;color:var(--gold)}
+.rdrate span:empty{display:none}
+.rdsyn{margin:0;font-size:13px;line-height:1.5;color:#cfcddb;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.rdbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:6px}
+.rdbtns .flink,.rdbtns button{padding:8px 12px;min-height:0;font-size:12px;border-radius:10px;font-weight:700}
+.rdpick{background:linear-gradient(135deg,#a56bff,#f472b6);color:#0b0a10}
+@media (prefers-reduced-motion:no-preference){.rdcard{animation:cardin .55s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i,0) * 120ms)}}
+@media(max-width:760px){
+  select{min-height:44px;font-size:16px}
+  .rdbox{padding:14px}
+  .rdgrid{grid-template-columns:1fr}
+  .rdcard .poster{width:96px}
+  .rdact button{flex:1 1 40%}
+  #rddraw{flex:1 1 100%}
+}
 </style>
 </head>
 <body>
@@ -821,6 +866,7 @@ body:not(.admin) .hlrow>.hlx{display:none}
   <a href="#accueil" class="on" aria-current="page">Accueil</a>
   <a href="#prochain">Prochain film</a>
   <a href="#historique">Historique</a>
+  <a href="#aleatoire">Aléatoire</a>
   <a href="#letterboxd">Letterboxd</a>
   <a href="#rubis">RUBIS</a>
   <a href="#admin">Tableau de bord</a>
@@ -990,6 +1036,35 @@ body:not(.admin) .hlrow>.hlx{display:none}
 
 <section id="rubis">
   <p>Choisir un film,<br>c’est&nbsp;gratuit&nbsp;!</p>
+</section>
+
+<section id="aleatoire" aria-label="Film au hasard">
+  <h2>Aléatoire</h2>
+  <p class="sub">Pas d’idée pour le prochain cinédimanche ? Choisis ce que tu aimes : 3 films bien notés sont tirés au hasard.</p>
+  <div class="rdbox">
+    <div class="rdsec">
+      <h4>Genres <small>(aucun choisi = tous)</small></h4>
+      <div class="rdchips" id="rdgenres"></div>
+      <label class="edl rdmodel">Combinaison des genres<select id="rdmode"><option value="or">Au moins un des genres choisis</option><option value="and">Tous les genres choisis</option></select></label>
+    </div>
+    <div class="rdfields">
+      <label class="edl">Année minimum<input id="rdymin" type="number" min="1900" max="2100" placeholder="ex : 1990"></label>
+      <label class="edl">Année maximum<input id="rdymax" type="number" min="1900" max="2100" placeholder="ex : 2024"></label>
+      <label class="edl">Durée maximum<select id="rdrt"><option value="">Peu importe</option><option value="95">1 h 35</option><option value="115">1 h 55</option><option value="135">2 h 15</option><option value="155">2 h 35</option></select></label>
+      <label class="edl">Note minimum<select id="rdrate"><option value="3">★ 3,0 / 5 et plus</option><option value="3.5">★ 3,5 / 5 et plus</option><option value="3.8">★ 3,8 / 5 et plus</option><option value="4">★ 4,0 / 5 et plus</option></select></label>
+      <label class="edl">Notoriété<select id="rdvotes"><option value="300">Tous les films</option><option value="1500">Assez connus</option><option value="6000">Très connus</option></select></label>
+      <label class="edl">Langue d’origine<select id="rdlang"><option value="">Toutes</option><option value="fr">Français</option><option value="en">Anglais</option><option value="ja">Japonais</option><option value="ko">Coréen</option><option value="es">Espagnol</option><option value="it">Italien</option><option value="de">Allemand</option></select></label>
+    </div>
+    <label class="chk"><input id="rdseen" type="checkbox"> Exclure les films déjà passés au cinédimanche</label>
+  </div>
+  <div class="rdact">
+    <button id="rddraw" type="button">🎲 Tirer 3 films au hasard</button>
+    <button id="rdreset" class="soft" type="button">Réinitialiser les filtres</button>
+  </div>
+  <p id="rdst" class="hres" role="status"></p>
+  <label class="rdby rdadm">Demandé par (pseudo, facultatif) <input id="rdby" type="text" maxlength="40" autocomplete="off" placeholder="pseudo du viewer qui choisit"></label>
+  <div class="rdgrid" id="rdres"></div>
+  <p class="rdhint">Letterboxd n’a pas d’API publique : le filtre de note s’appuie sur la note TMDB (7/10 ≈ 3,5/5 sur Letterboxd). La vraie note Letterboxd s’affiche sur chaque film quand elle peut être récupérée.</p>
 </section>
 
 <section id="letterboxd">
@@ -2631,7 +2706,7 @@ body:not(.admin) .hlrow>.hlx{display:none}
         return v;
       }).catch(function(){return tryP(i+1)});
     }
-    tryP(0).then(function(v){lbRate[id]={state:'ok',v:v}}).catch(function(){lbRate[id]={state:'fail'}}).then(function(){renderNext()});
+    tryP(0).then(function(v){lbRate[id]={state:'ok',v:v}}).catch(function(){lbRate[id]={state:'fail'}}).then(function(){renderNext();rdLbUpdate()});
   }
   function fmtRate(v){return v.toFixed(2).replace('.',',')}
   /* titre qui se dévoile lettre par lettre ; l'avancement est conservé si la page est reconstruite pendant l'animation */
@@ -2727,6 +2802,132 @@ body:not(.admin) .hlrow>.hlx{display:none}
     }
     box.appendChild(ne);
     if(!cur.manual&&cur.t)box.appendChild(el('p','nextnote','Par défaut : le dernier film voté dans l’historique.'));
+  }
+  /* ---- onglet « Aléatoire » : 3 films bien notés tirés au hasard selon des filtres ---- */
+  var RD_GENRES=[[28,'Action'],[12,'Aventure'],[16,'Animation'],[35,'Comédie'],[80,'Crime'],[99,'Documentaire'],[18,'Drame'],[10751,'Familial'],[14,'Fantastique'],[36,'Histoire'],[27,'Horreur'],[10402,'Musique'],[9648,'Mystère'],[10749,'Romance'],[878,'Science-fiction'],[53,'Thriller'],[10752,'Guerre'],[37,'Western']];
+  var rdGName={};RD_GENRES.forEach(function(g){rdGName[g[0]]=g[1]});
+  var RD_DEF={genres:[],mode:'or',ymin:'',ymax:'',rt:'',rate:'3.5',votes:'1500',lang:'',seen:true};
+  var rdState=JSON.parse(JSON.stringify(RD_DEF)),rdBusy=false,rdReady=false,rdRes=[];
+  function rdLoad(){try{var o=JSON.parse(localStorage.getItem('cine_rand')||'null');if(o)Object.keys(RD_DEF).forEach(function(k){if(k in o)rdState[k]=o[k]})}catch(e){}}
+  function rdSave(){try{localStorage.setItem('cine_rand',JSON.stringify(rdState))}catch(e){}}
+  function rdSt(t,bad){var n=$('rdst');if(!n)return;n.textContent=t||'';n.style.color=bad?'#fca5a5':''}
+  function rdRead(){
+    rdState.mode=$('rdmode').value;rdState.ymin=($('rdymin').value||'').trim();rdState.ymax=($('rdymax').value||'').trim();
+    rdState.rt=$('rdrt').value;rdState.rate=$('rdrate').value;rdState.votes=$('rdvotes').value;rdState.lang=$('rdlang').value;rdState.seen=$('rdseen').checked;
+  }
+  function rdFill(){
+    $('rdmode').value=rdState.mode;$('rdymin').value=rdState.ymin;$('rdymax').value=rdState.ymax;
+    $('rdrt').value=rdState.rt;$('rdrate').value=rdState.rate;$('rdvotes').value=rdState.votes;$('rdlang').value=rdState.lang;$('rdseen').checked=!!rdState.seen;
+    [].slice.call($('rdgenres').children).forEach(function(b){var on=rdState.genres.indexOf(+b.getAttribute('data-g'))>-1;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+  }
+  function rdBuild(){
+    var box=$('rdgenres');box.innerHTML='';
+    RD_GENRES.forEach(function(g){
+      var b=el('button','rdchip',g[1]);b.type='button';b.setAttribute('data-g',g[0]);
+      b.onclick=function(){
+        var i=rdState.genres.indexOf(g[0]);if(i>-1)rdState.genres.splice(i,1);else rdState.genres.push(g[0]);
+        rdSave();rdFill();
+      };
+      box.appendChild(b);
+    });
+    ['rdmode','rdymin','rdymax','rdrt','rdrate','rdvotes','rdlang','rdseen'].forEach(function(id){$(id).onchange=function(){rdRead();rdSave()}});
+    $('rddraw').onclick=rdDraw;
+    $('rdreset').onclick=function(){rdState=JSON.parse(JSON.stringify(RD_DEF));rdSave();rdFill();rdSt('Filtres réinitialisés.')};
+    rdFill();
+  }
+  function rdEnter(){if(!rdReady){rdReady=true;rdLoad();rdBuild()}}
+  function rdParams(page){
+    var p='&include_adult=false&include_video=false&sort_by=popularity.desc&with_runtime.gte=60'
+      +'&vote_average.gte='+(parseFloat(rdState.rate)*2)+'&vote_count.gte='+(parseInt(rdState.votes,10)||300);
+    if(rdState.genres.length)p+='&with_genres='+encodeURIComponent(rdState.genres.join(rdState.mode==='and'?',':'|'));
+    var y1=parseInt(rdState.ymin,10),y2=parseInt(rdState.ymax,10);
+    if(y1>=1800)p+='&primary_release_date.gte='+y1+'-01-01';
+    if(y2>=1800)p+='&primary_release_date.lte='+y2+'-12-31';
+    if(parseInt(rdState.rt,10)>0)p+='&with_runtime.lte='+parseInt(rdState.rt,10);
+    if(rdState.lang)p+='&with_original_language='+encodeURIComponent(rdState.lang);
+    return p+'&page='+page;
+  }
+  function rdShuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(rand(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+  async function rdDraw(){
+    if(rdBusy)return;
+    rdRead();rdSave();rdBusy=true;$('rddraw').disabled=true;rdSt('Tirage en cours…');
+    try{
+      var first=await tmdbGet('/discover/movie',rdParams(1));
+      var total=first.total_results||0,pages=Math.max(1,Math.min(first.total_pages||1,500));
+      if(!total){rdRes=[];rdRender();rdSt('Aucun film ne correspond à ces filtres. Élargis un peu la recherche (note, notoriété, années…).',true);return}
+      var want=Math.min(pages,3),pg=[];
+      while(pg.length<want){var n=1+Math.floor(rand(pages));if(pg.indexOf(n)<0)pg.push(n)}
+      var lists=await Promise.all(pg.map(function(n){return n===1?first:tmdbGet('/discover/movie',rdParams(n))}));
+      var seen={};
+      if(rdState.seen)hist.forEach(function(h){seen[normTxt(parseFilm(h.film).q)]=1});
+      var prev={};rdRes.forEach(function(m){prev[m.id]=1});
+      var pool=[],ids={};
+      lists.forEach(function(j){(j.results||[]).forEach(function(m){
+        if(!m.poster_path||ids[m.id])return;ids[m.id]=1;
+        if(rdState.seen&&(seen[normTxt(m.title)]||seen[normTxt(m.original_title)]))return;
+        pool.push(m);
+      })});
+      var fresh=pool.filter(function(m){return !prev[m.id]});
+      if(fresh.length>=3)pool=fresh;
+      rdRes=rdShuffle(pool).slice(0,3);
+      rdRender();
+      if(!rdRes.length)rdSt('Tous les films trouvés ont déjà été vus. Change les filtres ou décoche « Exclure les films déjà passés ».',true);
+      else rdSt(total+' film'+(total>1?'s':'')+' correspondent à tes filtres. Pas convaincu ? Retire au sort.');
+    }catch(e){rdSt('Impossible de joindre TMDB pour le moment. Réessaie dans un instant.',true)}
+    finally{rdBusy=false;$('rddraw').disabled=false;$('rddraw').textContent='🎲 Tirer 3 autres films'}
+  }
+  function rdRender(){
+    var box=$('rdres');box.innerHTML='';
+    rdRes.forEach(function(m,i){
+      var c=el('div','rdcard');c.style.setProperty('--i',i);
+      var lbUrl='https://letterboxd.com/tmdb/'+m.id+'/';
+      var a=el('a','poster');a.href=lbUrl;a.target='_blank';a.rel='noopener';a.title=m.title+' sur Letterboxd';
+      var im=el('img');im.src='https://image.tmdb.org/t/p/w342'+m.poster_path;im.alt='Affiche : '+m.title;a.appendChild(im);c.appendChild(a);
+      var info=el('div','rdinfo'),h=el('h3','',m.title),yr=(m.release_date||'').slice(0,4);
+      if(yr)h.appendChild(el('small','',yr));info.appendChild(h);
+      var gn=(m.genre_ids||[]).map(function(g){return rdGName[g]}).filter(Boolean).slice(0,3).join(' · ');
+      if(gn)info.appendChild(el('div','rdgen',gn));
+      var rt=el('div','rdrate');
+      rt.appendChild(el('span','','TMDB '+(m.vote_average||0).toFixed(1).replace('.',',')+' / 10'));
+      var lb=el('span','rdlb');lb.setAttribute('data-id',m.id);rt.appendChild(lb);info.appendChild(rt);
+      if(m.overview)info.appendChild(el('p','rdsyn',m.overview));
+      var bt=el('div','rdbtns'),lk=el('a','flink','Letterboxd ↗');lk.href=lbUrl;lk.target='_blank';lk.rel='noopener';bt.appendChild(lk);
+      var cp=el('button','soft','Copier le titre');cp.type='button';
+      cp.onclick=function(){
+        function ok(){cp.textContent='Copié ✓';setTimeout(function(){cp.textContent='Copier le titre'},1800)}
+        try{navigator.clipboard.writeText(m.title).then(ok,function(){})}catch(e){}
+      };
+      bt.appendChild(cp);
+      var pk=el('button','rdpick','Choisir ce film');pk.type='button';pk.onclick=function(){rdPick(m)};bt.appendChild(pk);
+      info.appendChild(bt);c.appendChild(info);box.appendChild(c);
+      loadLbRating(m.id);
+    });
+    rdLbUpdate();
+  }
+  function rdLbUpdate(){
+    [].slice.call(document.querySelectorAll('.rdlb[data-id]')).forEach(function(sp){
+      var r=lbRate[sp.getAttribute('data-id')];
+      if(r&&r.state==='ok')sp.textContent='Letterboxd ★ '+fmtRate(r.v)+' / 5';
+      else sp.textContent=(r&&r.state==='fail')?'':'Letterboxd…';
+    });
+  }
+  /* « Choisir ce film » (admin) : devient le prochain film, ajouté à l'historique avec le bon ID TMDB */
+  function rdPick(m){
+    if(!isAdmin)return;
+    var t=String(m.title||'').trim().slice(0,80);if(!t)return;
+    var low=t.toLowerCase(),ex=hist.filter(function(x){return x.film.toLowerCase()===low})[0];
+    if(ex)t=ex.film;
+    if(!confirm('Définir « '+t+' » comme prochain film du cinédimanche ?'))return;
+    var by=($('rdby').value||'').trim().slice(0,40);
+    filmOvr[t]=Object.assign({},filmOvr[t]||{},{tmdb:m.id});
+    ovrTouch();syncOvrPosters();
+    delete nextRaw[t];delete nextInfo[t];delete posters[t];
+    try{localStorage.setItem('cine_next',t)}catch(e){}
+    if(!ex)histAdd(t,by,0,0,autoNum());
+    else{if(by&&!ex.by){ex.by=by;histSave()}touch();histSig='';nextSig='';renderNext()}
+    loadNext(t);
+    setTab('prochain');window.scrollTo(0,0);
+    try{history.replaceState(null,'','#prochain')}catch(e){}
   }
   /* ---- tableau de bord admin : personnalisation des films ---- */
   function histEntry(t){return hist.filter(function(h){return h.film===t})[0]||null}
@@ -3275,7 +3476,7 @@ body:not(.admin) .hlrow>.hlx{display:none}
     }
   }
   /* fondu + flou sur la page, et petit éclat sur la barre */
-  var TABS=['accueil','prochain','historique','letterboxd','rubis','admin','roue'];
+  var TABS=['accueil','prochain','historique','aleatoire','letterboxd','rubis','admin','roue'];
   function cascade(id){
     var g=$(id);if(!g)return;
     casc.t=Date.now();
@@ -3289,12 +3490,13 @@ body:not(.admin) .hlrow>.hlx{display:none}
   }
   window.addEventListener('resize',function(){movePill(false)});
   function setTab(t){
-    t=(t==='historique'||t==='letterboxd'||t==='rubis'||t==='prochain'||t==='roue'||t==='admin')?t:'accueil';
+    t=(t==='historique'||t==='aleatoire'||t==='letterboxd'||t==='rubis'||t==='prochain'||t==='roue'||t==='admin')?t:'accueil';
     if((t==='roue'||t==='admin')&&!isAdmin)t='accueil';
     var tabChanged=curTab!==null&&curTab!==t,tabDir=(tabChanged&&TABS.indexOf(t)<TABS.indexOf(curTab))?-1:1;curTab=t;
     document.body.classList.toggle('tab-home',t==='accueil');
     document.body.classList.toggle('tab-hist',t==='historique');
     document.body.classList.toggle('tab-next',t==='prochain');
+    document.body.classList.toggle('tab-rand',t==='aleatoire');
     document.body.classList.toggle('tab-lb',t==='letterboxd');
     document.body.classList.toggle('tab-rubis',t==='rubis');
     document.body.classList.toggle('tab-admin',t==='admin');
@@ -3307,6 +3509,7 @@ body:not(.admin) .hlrow>.hlx{display:none}
     if(t==='historique')renderHistory();
     if(t==='admin')renderAdminTab();
     if(t==='prochain'){nAnimKey='';nextSig='';renderNext()}
+    if(t==='aleatoire')rdEnter();
     if(t==='letterboxd')renderLB();
     movePill(true);
     if(tabChanged)playTabAnim(tabDir);
