@@ -167,6 +167,8 @@ footer{padding:30px 16px 60px;text-align:center}
 #overlay.final .slot.win .film{font-size:22px}
 .fedit{display:flex;gap:6px;margin-top:10px;width:100%;max-width:240px}
 .fedit[hidden],.fedit button[hidden]{display:none}
+.frm{margin-top:10px;padding:7px 12px;font-size:12px}
+.frm[hidden]{display:none}
 .fedit input{flex:1 1 0;min-width:0;padding:8px 10px;font-size:13px}
 .fedit button{padding:8px 10px;font-size:13px}
 #historique{padding-top:30px;padding-bottom:20px}
@@ -1656,6 +1658,20 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
     function u0(x){return winners.some(function(w){return w.toLowerCase()===x})}
   }
   var ORD=['1er','2e','3e'];
+  /* un gagnant est parti : on le retire, la roue revient pour tirer un remplaçant (les autres gagnants et leurs films sont conservés) */
+  function removeWinner(k){
+    if(poll||result||spinning||!winners[k])return;
+    var name=winners[k];
+    if(!confirm('Retirer '+name+' des gagnants ?\nLa roue va revenir pour tirer un remplaçant.'))return;
+    winners.splice(k,1);
+    if(k<films.length)films.splice(k,1);
+    listening=false;listenUI();
+    $('overlay').classList.remove('on');
+    render();
+    setBig(true,false);
+    $('lastmsg').textContent=name+' retiré des gagnants : tire un remplaçant.';
+    if(!players.length)status('Plus personne dans la roue : relance le timer ou ajoute un pseudo, puis tourne la roue.');
+  }
   function render(){
     var cnt={},uniq=[];
     players.forEach(function(p){var k=p.toLowerCase();if(cnt[k]){cnt[k]++}else{cnt[k]=1;uniq.push(p)}});
@@ -1706,6 +1722,10 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
           pa.hidden=false;
         }else pa.hidden=true;
       }else pa.hidden=true;
+      /* bouton « Retirer » : un gagnant parti peut être remplacé par un nouveau tirage */
+      var rm=s.querySelector('.frm');
+      if(!rm){rm=el('button','soft frm','Retirer (parti)');rm.type='button';rm.title='Retirer ce gagnant et tirer un remplaçant';(function(kk){rm.onclick=function(){removeWinner(kk)}})(k);s.appendChild(rm)}
+      rm.hidden=!w||!!poll||!!result||spinning;
     }
     renderPoll();
     renderHistory();
@@ -3072,7 +3092,8 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
     var msgs=[].slice.call($('amsgs').children),slots=[].slice.call($('aslots').children),winEls=[].slice.call($('awin').children);
     var mq=$('amq'),glow=$('aglow'),ring=$('atring');
     function two(n){return n<10?'0'+n:''+n}
-    function filmCount(){var m=0;try{(hist||[]).forEach(function(h){if(h&&h.num>m)m=h.num});if(!m)m=(hist||[]).length}catch(e){}return m}
+    /* films déjà vus : le « prochain film » est dans l'historique mais n'a pas encore été regardé, on ne le compte pas */
+    function filmCount(){var m=0,n=0;try{var nx=nextCurrent().t;(hist||[]).forEach(function(h){if(!h||h.film===nx)return;n++;if(h.num>m)m=h.num});if(!m)m=n}catch(e){}return m}
     /* animations propres à chaque scène (t = avancement local 0..1) */
     var fx={
       intro:function(sc,t){
