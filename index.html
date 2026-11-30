@@ -766,17 +766,17 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 }
 /* ===== affiché dans le menu d'elmatte0.fr : une seule barre, discrète ===== */
 .dans-elmatte0 .brand{display:none}
-/* dans l'iframe : contrôle segmenté sobre (conteneur sombre, l'onglet actif est un fond plus foncé), pas de pastille blanche */
-.dans-elmatte0 nav{position:static;top:auto;width:fit-content;max-width:calc(100% - 28px);margin:12px auto 0;padding:4px;gap:2px;flex-wrap:wrap;overflow:visible;white-space:normal;
-  background:#17161e;border:1px solid var(--line);border-radius:14px;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+/* dans l'iframe : le site parent a déjà sa barre d'onglets. Ici, une simple ligne de liens soulignés (sous-navigation), sans conteneur ni fond */
+.dans-elmatte0 nav{position:static;top:auto;width:100%;max-width:1060px;margin:6px auto 0;padding:0 16px;gap:4px 22px;flex-wrap:wrap;overflow:visible;white-space:normal;
+  background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
 .dans-elmatte0 .navpill{display:none}
-.dans-elmatte0 .spacer{display:none}
-.dans-elmatte0 nav a,.dans-elmatte0 body.admin nav a{flex:none;padding:9px 18px;font-size:14px;font-weight:600;color:var(--muted);background:transparent;border:0;border-radius:10px;transition:background .2s,color .2s}
+.dans-elmatte0 .spacer{flex:1 1 0;display:block}
+.dans-elmatte0 nav a,.dans-elmatte0 body.admin nav a{flex:none;padding:12px 2px 11px;font-size:14px;font-weight:600;color:var(--muted);background:transparent;border:0;border-bottom:2px solid transparent;border-radius:0;transition:color .2s,border-color .2s}
 .dans-elmatte0 nav a:hover{color:var(--text);background:transparent}
-.dans-elmatte0 nav.pilled a.on,.dans-elmatte0 nav a.on{background:#0c0b11;color:#fff;font-weight:700}
-.dans-elmatte0 nav #dot{margin-left:6px;padding:8px 12px;font-size:12px;border-radius:10px;min-height:0;background:transparent;border:0;color:var(--muted)}
+.dans-elmatte0 nav.pilled a.on,.dans-elmatte0 nav a.on{background:transparent;color:#fff;font-weight:700;border-bottom-color:var(--violet)}
+.dans-elmatte0 nav #dot{padding:6px 4px;font-size:12px;border-radius:0;min-height:0;background:transparent;border:0;color:var(--muted)}
 .dans-elmatte0 nav #dot.live{background:transparent;border:0;color:var(--text)}
-.dans-elmatte0 nav #adminbtn{padding:8px 12px;min-height:0;font-size:12px;border-radius:10px;background:transparent;border:0;color:var(--muted)}
+.dans-elmatte0 nav #adminbtn{padding:6px 4px;min-height:0;font-size:12px;border-radius:0;background:transparent;border:0;color:var(--muted)}
 .dans-elmatte0 nav #adminbtn:hover{background:transparent;color:var(--text)}
 .dans-elmatte0 .astage{--navh:56px}
 </style>
