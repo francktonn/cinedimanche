@@ -766,13 +766,17 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 }
 /* ===== affiché dans le menu d'elmatte0.fr : une seule barre, discrète ===== */
 .dans-elmatte0 .brand{display:none}
-.dans-elmatte0 nav{top:6px;margin:6px auto 0;padding:4px 6px;gap:2px;background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.07);box-shadow:none;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
-.dans-elmatte0 nav a{padding:7px 13px;font-size:13px}
-.dans-elmatte0 body.admin nav a{padding:7px 9px}
-.dans-elmatte0 .navpill{background:rgba(255,255,255,.9);box-shadow:none}
-.dans-elmatte0 nav #dot{padding:6px 10px;font-size:12px}
-.dans-elmatte0 nav #adminbtn{padding:5px 9px;min-height:0;font-size:12px}
-.dans-elmatte0 .astage{--navh:52px}
+/* dans l'iframe : plus de barre d'onglets (le site parent a déjà la sienne), mais de simples boutons */
+.dans-elmatte0 nav{position:static;top:auto;max-width:1060px;margin:10px auto 0;padding:0 14px;gap:8px;flex-wrap:wrap;overflow:visible;white-space:normal;
+  background:none;border:0;border-radius:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.dans-elmatte0 .navpill{display:none}
+.dans-elmatte0 nav a,.dans-elmatte0 body.admin nav a{flex:none;padding:8px 16px;font-size:13px;color:#d6d5e0;background:var(--surface2);border:1px solid var(--line);border-radius:12px;transition:background .2s,border-color .2s,color .2s}
+.dans-elmatte0 nav a:hover{color:#fff;border-color:var(--violet);background:rgba(176,108,255,.12)}
+.dans-elmatte0 nav.pilled a.on,.dans-elmatte0 nav a.on{background:linear-gradient(135deg,#a56bff,#f472b6);border-color:transparent;color:#0b0a10}
+.dans-elmatte0 .spacer{flex:1 1 0}
+.dans-elmatte0 nav #dot{padding:8px 14px;font-size:12px;border-radius:12px;min-height:0}
+.dans-elmatte0 nav #adminbtn{padding:8px 14px;min-height:0;font-size:12px;border-radius:12px}
+.dans-elmatte0 .astage{--navh:56px}
 </style>
 </head>
 <body>
