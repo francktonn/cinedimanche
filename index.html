@@ -779,6 +779,9 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .dans-elmatte0 nav #adminbtn{padding:8px 12px;min-height:0;font-size:12px;border-radius:10px;background:transparent;border:0;color:var(--muted)}
 .dans-elmatte0 nav #adminbtn:hover{background:transparent;color:var(--text)}
 .dans-elmatte0 .astage{--navh:56px}
+/* dans l'iframe : fond transparent, c'est le fond du site parent qui apparaît (plus de grille ni de halo violet propres à cette page) */
+html.dans-elmatte0,.dans-elmatte0 body{background:transparent;background-image:none}
+.dans-elmatte0 body::before,.dans-elmatte0 #accglow{display:none}
 </style>
 </head>
 <body>
