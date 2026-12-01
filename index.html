@@ -1400,7 +1400,7 @@ body.themed .admsh{padding-right:48px}
 .dkframe .hlist,.dkframe .admlist{border:0;border-radius:inherit;background:transparent}
 .dkframe .hlist,.dkframe .admlist{padding:6px 10px}
 .dkframe .lbgrid,.dkframe .hgrid{padding:20px 18px}
-@media(max-width:699px){.dkframe{background:none;border:0}.dkscroll{padding:0}.dkframe .lbgrid,.dkframe .hgrid{padding:0}}
+@media(max-width:699px){.dkframe{background:none;border:0}.dkscroll{padding:0;overflow:visible!important;overscroll-behavior:auto;max-height:none!important}.dkframe .lbgrid,.dkframe .hgrid{padding:0}}
 /* ===== habillage des cadres par thème : bordure à motif, ornement du haut, ornement de coin, anneaux d'avatar =====
    Bloc généré : chaque thème (attribut data-th du body) définit ses variables --dk-*. */
 body.themed{--dk-border:linear-gradient(var(--frame),var(--frame));--dk-top:none;--dk-topH:0px;--dk-topSz:100% 100%;--dk-topRp:no-repeat;--dk-ttop:calc(-1 * var(--dk-bw));
