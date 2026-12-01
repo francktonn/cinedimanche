@@ -858,6 +858,7 @@ html.dans-elmatte0{scrollbar-gutter:auto}
 .sfield{display:flex;gap:8px;flex-wrap:wrap}
 .sfield input{flex:1 1 200px;min-width:0}
 .sadd .hres{margin:6px 2px 0}
+.hsech .shpick{order:4;padding:5px 11px;min-height:0;font-size:12px}
 .hsech .shdel{order:4;padding:5px 11px;min-height:0;font-size:12px}
 .hlist .sadd{padding:14px 14px 6px}
 .hlist .sfilm{padding:0 14px 10px}
@@ -1113,6 +1114,24 @@ body:not(.hassaga) nav a[href="#saga"]{display:none}
 #evtheme[hidden],#sitesel[hidden]{display:none}
 #thdlg{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(7,6,12,.74);backdrop-filter:blur(4px);z-index:30}
 #thdlg.on{display:flex}
+#sagadlg{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(7,6,12,.74);backdrop-filter:blur(4px);z-index:30}
+#sagadlg.on{display:flex}
+.sagabox{width:min(520px,100%)}
+.sagabox h3{margin:0 0 4px;font-size:20px}
+.sagabox p{margin:0 0 10px}
+.sgbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 8px}
+.sgbar .soft{padding:6px 12px;min-height:0;font-size:12px}
+#sgcount{font-size:12px;color:var(--muted)}
+.sglist{display:flex;flex-direction:column;gap:6px;overflow:auto;max-height:52vh;padding:2px;margin:0 0 4px}
+.sgrow{display:grid;grid-template-columns:22px 40px minmax(0,1fr);gap:12px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--surface2);cursor:pointer;transition:border-color .15s,background .15s}
+.sgrow:hover{border-color:color-mix(in srgb,var(--violet) 55%,transparent)}
+.sgrow.on{border-color:var(--violet);background:color-mix(in srgb,var(--violet) 14%,var(--surface2))}
+.sgrow input{width:18px;height:18px;margin:0;padding:0;accent-color:var(--violet);cursor:pointer;flex:none}
+.sgthumb{width:40px;aspect-ratio:2/3;border-radius:5px;overflow:hidden;background:var(--bg,#0b0a12);display:flex;align-items:center;justify-content:center;font-size:16px}
+.sgthumb img{width:100%;height:100%;object-fit:cover;display:block}
+.sgrow b{display:block;font-size:14px;font-weight:700;color:var(--text);overflow-wrap:anywhere}
+.sgrow small{color:var(--muted);font-size:12px}
+.sgmsg{margin:10px 2px;color:var(--muted);font-size:14px}
 .thbox{width:min(480px,100%)}
 .thbox h3{margin:0 0 6px;font-size:20px}
 .thbox label.f{display:block;font-size:13px;font-weight:600;color:var(--muted);margin:8px 0 6px}
@@ -1619,6 +1638,13 @@ body.themed .vlink:hover,body.themed .vrow:hover .vt{color:var(--dk-ring);text-d
   <select id="thcat"><option value="general">Général</option><option value="saga">Saga</option></select>
   <div class="thlist" id="thlist"></div>
   <button id="thclose" class="soft" type="button">Fermer</button>
+</div></div>
+<div id="sagadlg" role="dialog" aria-modal="true" aria-labelledby="sgtitle"><div class="notebox sagabox">
+  <h3 id="sgtitle">Films vus</h3>
+  <p id="sgsub"></p>
+  <div class="sgbar"><button id="sgall" class="soft" type="button">Tout sélectionner</button><span id="sgcount" role="status"></span></div>
+  <div class="sglist" id="sglist"></div>
+  <div class="brow"><button id="sgsave" type="button">Enregistrer</button><button id="sgclose" class="soft" type="button">Annuler</button></div>
 </div></div>
 <div id="evdlg" role="dialog" aria-modal="true" aria-labelledby="evrtitle"><div class="evbox">
   <div class="evkick" id="evrkick"></div>
@@ -2330,7 +2356,7 @@ body.themed .vlink:hover,body.themed .vrow:hover .vt{color:var(--dk-ring);text-d
     name=(name||'').trim().slice(0,60);
     if(!name){sagaSt('Écris le nom de la saga.',true);return false}
     if(sagas.some(function(g){return normTxt(g.name)===normTxt(name)})){sagaSt('« '+name+' » existe déjà.',true);return false}
-    sagas.push({id:sagaId(),name:name,films:[]});sagaDraft.sname='';sagasTouch();return true;
+    var ng={id:sagaId(),name:name,films:[]};sagas.push(ng);sagaDraft.sname='';sagasTouch();sgOpen(ng.id);return true;
   }
   function sagaFilmAdd(id,title){
     var g=sagaById(id);title=(title||'').trim().slice(0,80);if(!g)return false;
@@ -2338,6 +2364,73 @@ body.themed .vlink:hover,body.themed .vrow:hover .vt{color:var(--dk-ring);text-d
     if(g.films.some(function(f){return normTxt(f.film)===normTxt(title)})){sagaSt('« '+title+' » est déjà dans '+g.name+'.',true);return false}
     g.films.push({film:title});sagaDraft['f'+id]='';sagasTouch();return true;
   }
+  /* fenêtre « Quels films as-tu vus ? » : les films de la saga viennent de la collection TMDB, on coche ceux qui ont été vus */
+  var sgCur=null;
+  function sgClose(){$('sagadlg').classList.remove('on');sgCur=null}
+  function sgCount(){
+    if(!sgCur||!sgCur.parts)return;
+    var n=sgCur.parts.filter(function(p){return p.on}).length;
+    $('sgcount').textContent=n+' / '+sgCur.parts.length+' sélectionné'+(n>1?'s':'');
+    $('sgall').textContent=n===sgCur.parts.length?'Tout désélectionner':'Tout sélectionner';
+  }
+  function sgDraw(){
+    var box=$('sglist');box.innerHTML='';
+    sgCur.parts.forEach(function(p){
+      var row=el('label','sgrow'+(p.on?' on':'')),cb=el('input');cb.type='checkbox';cb.checked=p.on;
+      cb.onchange=function(){p.on=cb.checked;row.classList.toggle('on',p.on);sgCount()};
+      var th=el('span','sgthumb');
+      if(p.poster){var im=el('img');im.src=p.poster;im.alt='';im.loading='lazy';th.appendChild(im)}else th.textContent='🎬';
+      var tx=el('span'),b=el('b','',p.title);tx.appendChild(b);if(p.year)tx.appendChild(el('small','',p.year));
+      row.appendChild(cb);row.appendChild(th);row.appendChild(tx);box.appendChild(row);
+    });
+    sgCount();
+  }
+  function sgMsg(t){var b=$('sglist');b.innerHTML='';b.appendChild(el('p','sgmsg',t));$('sgcount').textContent='';$('sgall').hidden=true;$('sgsave').hidden=true;$('sgclose').textContent='Fermer'}
+  function sgOpen(id){
+    var g=sagaById(id);if(!g)return;
+    sgCur={id:id,parts:null};
+    $('sgtitle').textContent='Films vus : '+g.name;
+    $('sgsub').textContent='Coche les films de la saga que tu as vus.';
+    $('sgall').hidden=false;$('sgsave').hidden=false;$('sgclose').textContent='Annuler';
+    $('sglist').innerHTML='';$('sglist').appendChild(el('p','sgmsg','Recherche de la saga sur TMDB…'));$('sgcount').textContent='';
+    $('sagadlg').classList.add('on');
+    var mine=sgCur;
+    /* on cherche le film le plus proche du nom de la saga, puis la collection à laquelle il appartient */
+    tmdbGet('/search/movie','&include_adult=false&query='+encodeURIComponent(g.name)).then(function(j){
+      var res=(j.results||[]).slice(0,5);
+      return Promise.all(res.map(function(r){return tmdbGet('/movie/'+r.id).catch(function(){return null})}));
+    }).then(function(ds){
+      var d=ds.filter(function(x){return x&&x.belongs_to_collection})[0];
+      if(!d)return null;
+      return tmdbGet('/collection/'+d.belongs_to_collection.id);
+    }).then(function(c){
+      if(sgCur!==mine)return;
+      var parts=c&&Array.isArray(c.parts)?c.parts:[];
+      if(!parts.length){sgMsg('Aucune collection TMDB trouvée pour « '+g.name+' ». Ferme cette fenêtre et ajoute les films un à un avec le champ sous la saga.');return}
+      parts.sort(function(a,b){return (a.release_date||'9999').localeCompare(b.release_date||'9999')});
+      var have={};g.films.forEach(function(f){have[normTxt(f.film)]=1});
+      mine.parts=parts.map(function(p){
+        var t=(p.title||p.original_title||'').slice(0,80);
+        return {title:t,alt:normTxt(p.original_title||''),year:(p.release_date||'').slice(0,4),poster:p.poster_path?'https://image.tmdb.org/t/p/w92'+p.poster_path:'',
+          on:!!(have[normTxt(t)]||(p.original_title&&have[normTxt(p.original_title)]))};
+      }).filter(function(p){return p.title});
+      sgDraw();
+    }).catch(function(){
+      if(sgCur===mine)sgMsg('Impossible de charger la liste des films (TMDB injoignable ou clé manquante). Ajoute les films à la main avec le champ sous la saga.');
+    });
+  }
+  $('sgall').onclick=function(){if(!sgCur||!sgCur.parts)return;var all=sgCur.parts.some(function(p){return !p.on});sgCur.parts.forEach(function(p){p.on=all});sgDraw()};
+  $('sgclose').onclick=sgClose;
+  $('sagadlg').addEventListener('click',function(e){if(e.target===$('sagadlg'))sgClose()});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&$('sagadlg').classList.contains('on')){e.stopImmediatePropagation();sgClose()}},true);
+  $('sgsave').onclick=function(){
+    var g=sgCur&&sagaById(sgCur.id);if(!g||!sgCur.parts){sgClose();return}
+    /* films cochés (dans l'ordre de sortie), puis les films ajoutés à la main qui ne font pas partie de la collection */
+    var known={};sgCur.parts.forEach(function(p){known[normTxt(p.title)]=1;if(p.alt)known[p.alt]=1});
+    var extras=g.films.filter(function(f){return !known[normTxt(f.film)]});
+    g.films=sgCur.parts.filter(function(p){return p.on}).map(function(p){return{film:p.title}}).concat(extras);
+    sgClose();sagasTouch();
+  };
   function sagaFilmDel(id,i){var g=sagaById(id);if(!g)return;g.films.splice(i,1);sagasTouch()}
   function sagaDel(id){sagas=sagas.filter(function(g){return g.id!==id});delete sagaDraft['f'+id];sagasTouch()}
   /* champ + bouton ; Entrée valide aussi */
@@ -2373,7 +2466,8 @@ body.themed .vlink:hover,body.themed .vrow:hover .vt{color:var(--dk-ring);text-d
       hd.appendChild(el('small','',g.films.length+' film'+(g.films.length>1?'s':'')));
       var dl=el('button','soft shdel sadm','Supprimer la saga');dl.type='button';
       dl.onclick=function(){if(confirm('Supprimer la saga « '+g.name+' »'+(g.films.length?' et ses '+g.films.length+' film'+(g.films.length>1?'s':''):'')+' ?'))sagaDel(g.id)};
-      hd.appendChild(dl);box.appendChild(hd);
+      var pk=el('button','soft shpick sadm','Choisir les films');pk.type='button';pk.onclick=function(){sgOpen(g.id)};
+      hd.appendChild(pk);hd.appendChild(dl);box.appendChild(hd);
       var fa=el('div','sfilm sadm');
       fa.appendChild(sagaField('f'+g.id,'Ajouter un film à « '+g.name+' »','Film à ajouter à la saga '+g.name,'Ajouter',function(v){return sagaFilmAdd(g.id,v)}));
       box.appendChild(fa);
