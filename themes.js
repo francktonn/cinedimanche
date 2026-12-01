@@ -10,6 +10,8 @@
    emoji    : badge dans l'historique et dans l'annonce du film
    hub      : emoji au centre de la roue
    colors   : 6 couleurs des parts de la roue
+   accueil  : (facultatif) couleurs de la petite roue de la page d'accueil (scène du tirage), si celles de « colors »
+              sont trop nombreuses pour elle ; un nombre qui divise 12 (2, 3, 4 ou 6) donne un motif régulier
    ring     : dégradé du cercle extérieur de la roue et du bouton (2 couleurs)
    bg       : couleur du fond de page ; glow : halo derrière la roue (rgba)
    pointer  : couleur du pointeur
@@ -43,6 +45,7 @@ window.CINE_THEMES = {
   noel: {
     name: 'Noël', kick: 'Le film de Noël', title: 'La Roue de Noël', emoji: '🎄', hub: '🎁',
     colors: ['#b91c1c', '#15803d', '#ca8a04', '#dc2626', '#166534', '#f8fafc'],
+    accueil: ['#991b1b', '#15803d', '#ef4444', '#14532d', '#c81e1e', '#22a559'],
     ring: ['#ef4444', '#facc15'], bg: '#061410', glow: 'rgba(34,197,94,.22)', pointer: '#facc15',
     fx: 'snow', confetti: ['#ef4444', '#22c55e', '#facc15', '#ffffff'], shape: 'flake',
     dates: [12, 1, 1, 6],
