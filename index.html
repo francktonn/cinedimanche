@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>
 /* affiché dans le menu d'elmatte0.fr (iframe) : on cache le logo et on rend la barre discrète */
+document.documentElement.classList.add('rad-mode');   /* menu radial : sur le site de base comme dans l'iframe */
 try{if(window.self!==window.top)document.documentElement.classList.add('dans-elmatte0')}catch(e){document.documentElement.classList.add('dans-elmatte0')}
 </script>
 <title>Cinédimanche – La roue</title>
@@ -783,29 +784,30 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   .fedit input{min-height:40px}
   .slot .poster,.slot.r1 .poster{width:min(130px,60%)}
 }
-/* ===== affiché dans le menu d'elmatte0.fr : une seule barre, discrète ===== */
+/* ===== menu radial (site de base et iframe elmatte0.fr) : une barre discrète, le menu s'ouvre au bouton ===== */
 .dans-elmatte0 .brand{display:none}
-/* dans l'iframe : le site parent a déjà sa barre d'onglets. Ici, les liens sont remplacés par un menu radial :
+.rad-mode .brand{border-right:0;padding-right:0;margin-right:0}
+/* les liens de la barre sont remplacés par un menu radial (dans l'iframe, le site parent a déjà sa barre d'onglets, d'où le logo masqué) :
    un bouton compact dans la barre ouvre un cercle d'icônes (un satellite par onglet), le cercle central affiche l'onglet choisi. */
-.dans-elmatte0 nav{position:relative;top:auto;width:100%;max-width:1060px;margin:6px auto 0;padding:0 16px 8px;gap:10px;flex-wrap:nowrap;overflow:visible;white-space:nowrap;
+.rad-mode nav{position:relative;top:auto;width:100%;max-width:1060px;margin:6px auto 0;padding:0 16px 8px;gap:10px;flex-wrap:nowrap;overflow:visible;white-space:nowrap;
   background:none;border:0;border-radius:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
-.dans-elmatte0 .navpill{display:none}
+.rad-mode .navpill{display:none}
 /* pas de bande réservée pour la barre de défilement : elle s'affichait sans fond à droite de l'iframe */
 html.dans-elmatte0{scrollbar-gutter:auto}
 /* les thèmes ajoutent une lueur et une bordure à la barre : dans l'iframe, la barre reste sans fond */
-.dans-elmatte0 body.themed nav,.dans-elmatte0 body nav{background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
-.dans-elmatte0 .spacer{flex:1 1 0;display:block}
+.rad-mode body.themed nav,.rad-mode body nav{background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.rad-mode .spacer{flex:1 1 0;display:block}
 /* les liens restent dans la page (le script s'en sert pour savoir quels onglets sont disponibles) mais ne se voient plus */
-.dans-elmatte0 nav a,.dans-elmatte0 body.admin nav a{position:absolute;width:1px;height:1px;padding:0;margin:0;overflow:hidden;clip-path:inset(50%);opacity:0;pointer-events:none;border:0}
-.dans-elmatte0 nav #dot{padding:6px 4px;font-size:12px;border-radius:0;min-height:0;background:transparent;border:0;color:var(--muted)}
-.dans-elmatte0 nav #dot.live{background:transparent;border:0;color:var(--text)}
-.dans-elmatte0 nav #adminbtn{display:none}
+.rad-mode nav a,.rad-mode body.admin nav a{position:absolute;width:1px;height:1px;padding:0;margin:0;overflow:hidden;clip-path:inset(50%);opacity:0;pointer-events:none;border:0}
+.rad-mode nav #dot{padding:6px 4px;font-size:12px;border-radius:0;min-height:0;background:transparent;border:0;color:var(--muted)}
+.rad-mode nav #dot.live{background:transparent;border:0;color:var(--text)}
+.rad-mode nav #adminbtn{display:none}
 /* bouton qui ouvre le menu radial */
 #radbtn{display:inline-flex;align-items:center;gap:10px;min-height:0;padding:5px 16px 5px 5px;border-radius:999px;cursor:pointer;font:inherit;font-size:14px;font-weight:700;color:var(--text);
   background:color-mix(in srgb,var(--violet) 14%,var(--surface));border:1px solid color-mix(in srgb,var(--violet) 45%,transparent);box-shadow:none;transition:background .2s,border-color .2s}
 /* centré dans la barre, quelle que soit la largeur du point de connexion et du cadenas */
-.dans-elmatte0 nav{min-height:56px}
-.dans-elmatte0 #radbtn{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 8px);transform:translateX(-50%);z-index:19;
+.rad-mode nav{min-height:56px}
+.rad-mode #radbtn{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 8px);transform:translateX(-50%);z-index:19;
   background:color-mix(in srgb,var(--violet) 18%,var(--bg));-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 4px 18px rgba(0,0,0,.45)}
 #radbtn:hover{background:color-mix(in srgb,var(--violet) 30%,var(--bg));border-color:var(--violet)}
 #radbtn .rb-ic{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--violet);color:#fff}
@@ -840,7 +842,7 @@ html.dans-elmatte0{scrollbar-gutter:auto}
 .rad-item:focus-visible .rad-disc{outline:2px solid #fff;outline-offset:3px}
 @media (prefers-reduced-motion:reduce){.rad-stage,.rad-orbit,.rad-item,.rad-disc{transition:none}}
 @media(max-height:420px){.rad-core b{font-size:calc(var(--s)*.05)}}
-.dans-elmatte0 .astage{--navh:56px}
+.rad-mode .astage{--navh:56px}
 /* ===== historique : mode compact (liste) ===== */
 .hview{display:inline-flex;gap:4px;padding:4px;margin-left:auto;background:var(--surface);border:1px solid var(--line);border-radius:12px}
 .hview button{padding:7px 14px;min-height:0;font-size:13px;background:transparent;color:var(--muted);border-radius:9px}
@@ -1536,7 +1538,7 @@ body.themed .vlink:hover,body.themed .vrow:hover .vt{color:var(--dk-ring);text-d
 
 <section id="idees" aria-label="Idées de films">
   <h2>Idées de films</h2>
-  <p class="sub">Pas d’idée pour le prochain cinédimanche ? Choisis les genres que tu aimes et une période : on te tire 3 films au hasard, bien notés sur TMDB et sans suite.</p>
+  <p class="sub">Pas d’idée pour le prochain cinédimanche ? Choisis les genres que tu aimes et une période : on te tire 4 films au hasard, bien notés sur TMDB et sans suite.</p>
   <div class="panel ideepanel">
     <div class="idcol">
       <div class="idgrp">
@@ -1555,7 +1557,7 @@ body.themed .vlink:hover,body.themed .vrow:hover .vt{color:var(--dk-ring);text-d
         <label class="chk" style="margin-top:0"><input type="checkbox" id="idnosaga"> Écarter les films qui ont des suites (ou qui en sont)</label>
         <label class="chk"><input type="checkbox" id="idseen"> Écarter les films déjà vus au cinédimanche</label></div>
     </div>
-    <div class="idfoot"><button type="button" id="idgo">🎲 Tirer 3 films</button><span id="idsum"></span></div>
+    <div class="idfoot"><button type="button" id="idgo">🎲 Tirer 4 films</button><span id="idsum"></span></div>
   </div>
   <p class="sub" id="idstatus" role="status"></p>
   <div class="ixres" id="idres"></div>
@@ -4844,10 +4846,10 @@ body.themed .vlink:hover,body.themed .vrow:hover .vt{color:var(--dk-ring);text-d
       scheduleFit();
     });
   }
-  /* ---- onglet « Idées de films » : 3 films tirés au hasard (TMDB) selon les genres, la période et une note minimale ---- */
+  /* ---- onglet « Idées de films » : 4 films tirés au hasard (TMDB) selon les genres, la période et une note minimale ---- */
   var IDEE_GENRES=[[28,'Action'],[12,'Aventure'],[16,'Animation'],[35,'Comédie'],[80,'Crime'],[99,'Documentaire'],[18,'Drame'],[10751,'Familial'],[14,'Fantastique'],[36,'Histoire'],[27,'Horreur'],[10402,'Musique'],[9648,'Mystère'],[10749,'Romance'],[878,'Science-fiction'],[53,'Thriller'],[10752,'Guerre'],[37,'Western']];
   var IDEE_NAME={10770:'Téléfilm'};IDEE_GENRES.forEach(function(g){IDEE_NAME[g[0]]=g[1]});
-  var IDEE={g:{},from:'',to:'',min:'7',all:false,seen:true,nosaga:true,shown:{},busy:0,cur:[null,null,null],slotTok:[0,0,0],built:false};
+  var IDEE={g:{},from:'',to:'',min:'7',all:false,seen:true,nosaga:true,shown:{},busy:0,cur:[null,null,null,null],slotTok:[0,0,0,0],built:false};
   var IDEE_DET={},IDEE_COLL={};
   try{
     var ij=JSON.parse(localStorage.getItem('cine_idees')||'null');
@@ -4963,7 +4965,7 @@ body.themed .vlink:hover,body.themed .vrow:hover .vt{color:var(--dk-ring);text-d
   }
   function ideeLabel(){
     var any=IDEE.cur.some(function(s){return s&&s.f}),pin=IDEE.cur.filter(function(s){return s&&s.f&&s.pinned}).length;
-    $('idgo').textContent=!any?'🎲 Tirer 3 films':pin?'🎲 Remplacer les films non gardés':'🎲 Tirer 3 autres films';
+    $('idgo').textContent=!any?'🎲 Tirer 4 films':pin?'🎲 Remplacer les films non gardés':'🎲 Tirer 4 autres films';
   }
   function ideeSkeleton(){
     var c=el('article','ixc ixsk');c.setAttribute('aria-hidden','true');
@@ -5012,7 +5014,7 @@ body.themed .vlink:hover,body.themed .vrow:hover .vt{color:var(--dk-ring);text-d
   }
   /* tirage complet : remplace les films non gardés */
   async function ideeDraw(){
-    var slots=[0,1,2].filter(function(i){var s=IDEE.cur[i];return !(s&&s.f&&s.pinned)}),st=$('idstatus'),btn=$('idgo');
+    var slots=[0,1,2,3].filter(function(i){var s=IDEE.cur[i];return !(s&&s.f&&s.pinned)}),st=$('idstatus'),btn=$('idgo');
     if(!slots.length){st.textContent='Tous les films sont gardés : retire un 📌 pour en tirer un autre.';st.style.color='';return}
     var tok=++IDEE.busy,alive=function(){return tok===IDEE.busy};
     slots.forEach(function(i){IDEE.slotTok[i]++;IDEE.cur[i]={loading:true}});
@@ -5632,9 +5634,8 @@ body.themed .vlink:hover,body.themed .vrow:hover .vt{color:var(--dk-ring);text-d
     try{history.replaceState(null,'','#'+t)}catch(err){}
   }});
   window.addEventListener('hashchange',function(){setTab(location.hash.slice(1))});
-  /* ---- menu radial (affiché uniquement dans l'iframe d'elmatte0.fr, à la place de la barre d'onglets) ---- */
+  /* ---- menu radial (à la place de la barre d'onglets, sur le site de base comme dans l'iframe d'elmatte0.fr) ---- */
   (function(){
-    if(!document.documentElement.classList.contains('dans-elmatte0'))return;
     var S='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
     var ICONS={
       accueil:S+'<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg>',
