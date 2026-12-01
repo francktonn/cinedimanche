@@ -864,6 +864,11 @@ html.dans-elmatte0{scrollbar-gutter:auto}
 .hlist .sfilm{padding:0 14px 10px}
 body:not(.admin) .sadm{display:none!important}
 #historique.sagaview .hadd,#historique.sagaview #himpnote,#historique.sagaview .hbanner{display:none!important}
+.admsg{grid-template-columns:34px minmax(0,1fr) auto}
+.admpos{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:800;color:#fff;background:var(--violet)}
+.admsg .admtit small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.admsg .admact button{min-width:40px}
+.admsg .admact button:disabled{opacity:.35;cursor:default}
 .hsecrow{margin:0 0 12px}.hsecrow .hview{margin-left:0}
 .hlist .hsech{padding:16px 14px 8px;margin:0}
 .hlist .hsech:first-child{padding-top:8px}
@@ -2326,7 +2331,8 @@ body.themed .vlink:hover,body.themed .vrow:hover .vt{color:var(--dk-ring);text-d
   function sagasSaveLocal(){try{localStorage.setItem('cine_sagas',JSON.stringify(sagas));localStorage.setItem('cine_sagas_ts',String(sagasTs))}catch(e){}}
   function sagaSt(t,bad){sagaMsg=t||'';sagaMsgBad=!!bad;histSig='';renderHistory()}
   var sagasPushTimer=0;
-  function sagasTouch(msg){sagasTs=Date.now();sagasSaveLocal();sagaMsg=msg||'';sagaMsgBad=false;histSig='';renderHistory();clearTimeout(sagasPushTimer);sagasPushTimer=setTimeout(sagasPush,500)}
+  function sagasRefresh(){histSig='';renderHistory();if(curTab==='admin')renderAdminTab()}
+  function sagasTouch(msg){sagasTs=Date.now();sagasSaveLocal();sagaMsg=msg||'';sagaMsgBad=false;sagasRefresh();clearTimeout(sagasPushTimer);sagasPushTimer=setTimeout(sagasPush,500)}
   async function sagasPush(){
     var sec=syncSecret();if(!sec)return;
     try{
@@ -2342,13 +2348,13 @@ body.themed .vlink:hover,body.themed .vrow:hover .vt{color:var(--dk-ring);text-d
       var j=await r.json(),admin=document.body.classList.contains('admin');
       if(j&&j.empty){
         if(admin&&sagas.length&&syncSecret())sagasPush();
-        else if(!admin&&sagas.length){sagas=[];sagasTs=0;sagasSaveLocal();histSig='';renderHistory()}
+        else if(!admin&&sagas.length){sagas=[];sagasTs=0;sagasSaveLocal();sagasRefresh()}
         return;
       }
       if(!j||!Array.isArray(j.sagas))return;
       var rem=j.saved||0;
       if(admin&&syncSecret()&&sagasTs>rem){sagasPush();return}
-      if(rem!==sagasTs){sagas=sagasClean(j.sagas);sagasTs=rem;sagasSaveLocal();histSig='';renderHistory()}
+      if(rem!==sagasTs){sagas=sagasClean(j.sagas);sagasTs=rem;sagasSaveLocal();sagasRefresh()}
     }catch(e){}
   }
   function sagaById(id){return sagas.filter(function(g){return g.id===id})[0]}
@@ -2432,6 +2438,15 @@ body.themed .vlink:hover,body.themed .vrow:hover .vt{color:var(--dk-ring);text-d
     sgClose();sagasTouch();
   };
   function sagaFilmDel(id,i){var g=sagaById(id);if(!g)return;g.films.splice(i,1);sagasTouch()}
+  /* change l'ordre des sagas : d = -1 (vers le haut, affichée plus tôt) ou 1 (vers le bas) */
+  function sagaMove(id,d){
+    var i=-1;sagas.forEach(function(g,k){if(g.id===id)i=k});
+    var j=i+d;if(i<0||j<0||j>=sagas.length)return;
+    var t=sagas[i];sagas[i]=sagas[j];sagas[j]=t;sagasTouch();
+    var box=$('admintab'),b=box&&box.querySelector('[data-sid="'+id+'"][data-dir="'+d+'"]');
+    if(!b||b.disabled)b=box&&box.querySelector('[data-sid="'+id+'"][data-dir="'+(-d)+'"]');
+    if(b)b.focus({preventScroll:true});
+  }
   function sagaDel(id){sagas=sagas.filter(function(g){return g.id!==id});delete sagaDraft['f'+id];sagasTouch()}
   /* champ + bouton ; Entrée valide aussi */
   function sagaField(k,ph,label,btnTxt,go){
@@ -4502,7 +4517,30 @@ body.themed .vlink:hover,body.themed .vrow:hover .vt{color:var(--dk-ring);text-d
     }catch(e){}
   }
   /* ---- onglet « Tableau de bord » ---- */
-  var admQ='';
+  var admQ='',admSec='cine';try{if(localStorage.getItem('cine_admsec')==='saga')admSec='saga'}catch(e){}
+  /* onglet « Sagas » du tableau de bord : l'ordre de cette liste est l'ordre d'affichage dans Historique → Sagas vues */
+  function renderAdminSagas(box){
+    var nfilms=sagas.reduce(function(n,g){return n+g.films.length},0),st=el('div','admstats');
+    function stat(v,l){var d=el('div','admstat');d.appendChild(el('b','',v));d.appendChild(el('small','',l));st.appendChild(d)}
+    stat(String(sagas.length),'sagas');stat(String(nfilms),'films vus dans les sagas');
+    box.appendChild(st);
+    box.appendChild(el('p','admst','La saga tout en haut est la première affichée dans Historique → Sagas vues. Utilise les flèches pour changer l’ordre.'));
+    var list=el('div','admlist dkscroll');
+    if(!sagas.length)list.appendChild(el('p','empty-msg','Aucune saga pour l’instant : ajoute-en depuis Historique → Sagas vues.'));
+    sagas.forEach(function(g,i){
+      var row=el('div','admrow admsg');
+      row.appendChild(el('span','admpos',String(i+1)));
+      var tt=el('div','admtit');tt.appendChild(el('b','',g.name));
+      tt.appendChild(el('small','',g.films.length?g.films.length+' film'+(g.films.length>1?'s':'')+' : '+g.films.map(function(f){return dispTitle(f.film)}).join(', '):'Aucun film pour l’instant'));
+      row.appendChild(tt);
+      var ac=el('div','admact');
+      var up=el('button','soft','↑');up.type='button';up.disabled=i===0;up.title='Monter';up.setAttribute('aria-label','Monter la saga '+g.name);up.dataset.sid=g.id;up.dataset.dir='-1';up.onclick=function(){sagaMove(g.id,-1)};
+      var dn=el('button','soft','↓');dn.type='button';dn.disabled=i===sagas.length-1;dn.title='Descendre';dn.setAttribute('aria-label','Descendre la saga '+g.name);dn.dataset.sid=g.id;dn.dataset.dir='1';dn.onclick=function(){sagaMove(g.id,1)};
+      var pk=el('button','soft','Films');pk.type='button';pk.onclick=function(){sgOpen(g.id)};
+      ac.appendChild(up);ac.appendChild(dn);ac.appendChild(pk);row.appendChild(ac);list.appendChild(row);
+    });
+    var lfr=el('div','dkframe');lfr.appendChild(list);box.appendChild(lfr);
+  }
   function renderAdminTab(){
     var box=$('admintab');if(!box)return;
     var foc=document.activeElement&&document.activeElement.id==='admq',pos=foc?document.activeElement.selectionStart:0;
@@ -4510,6 +4548,13 @@ body.themed .vlink:hover,body.themed .vrow:hover .vt{color:var(--dk-ring);text-d
     box.innerHTML='';
     box.appendChild(el('h2','','Tableau de bord'));
     box.appendChild(el('p','sub','Modifie l’affiche, le synopsis et toutes les infos des films. Les changements sont publiés pour tous les visiteurs.'));
+    var sw=el('div','hsecrow'),sg=el('div','hview');sg.setAttribute('role','group');sg.setAttribute('aria-label','Section du tableau de bord');
+    [['cine','Cinédimanche'],['saga','Sagas']].forEach(function(o){
+      var b=el('button','',o[1]+' · '+(o[0]==='saga'?sagas.length:hist.length));b.type='button';b.classList.toggle('on',admSec===o[0]);b.setAttribute('aria-pressed',admSec===o[0]);
+      b.onclick=function(){if(admSec===o[0])return;admSec=o[0];try{localStorage.setItem('cine_admsec',admSec)}catch(e){}renderAdminTab()};sg.appendChild(b);
+    });
+    sw.appendChild(sg);box.appendChild(sw);
+    if(admSec==='saga'){renderAdminSagas(box);scheduleFit();return}
     var nx=nextCurrent(),sorted=hist.slice().sort(function(a,b){return (b.num||0)-(a.num||0)||(b.date||0)-(a.date||0)});
     var notesN=0,N=window.CINE_NOTES||{};Object.keys(N).forEach(function(k){if(N[k]&&N[k].avg)notesN++});
     var noPoster=sorted.filter(function(h){return posters[h.film]===''}).length;
