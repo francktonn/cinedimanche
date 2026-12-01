@@ -799,8 +799,7 @@ html.dans-elmatte0{scrollbar-gutter:auto}
 .dans-elmatte0 nav a,.dans-elmatte0 body.admin nav a{position:absolute;width:1px;height:1px;padding:0;margin:0;overflow:hidden;clip-path:inset(50%);opacity:0;pointer-events:none;border:0}
 .dans-elmatte0 nav #dot{padding:6px 4px;font-size:12px;border-radius:0;min-height:0;background:transparent;border:0;color:var(--muted)}
 .dans-elmatte0 nav #dot.live{background:transparent;border:0;color:var(--text)}
-.dans-elmatte0 nav #adminbtn{padding:6px 4px;min-height:0;font-size:12px;border-radius:0;background:transparent;border:0;color:var(--muted)}
-.dans-elmatte0 nav #adminbtn:hover{background:transparent;color:var(--text)}
+.dans-elmatte0 nav #adminbtn{display:none}
 /* bouton qui ouvre le menu radial */
 #radbtn{display:inline-flex;align-items:center;gap:10px;min-height:0;padding:5px 16px 5px 5px;border-radius:999px;cursor:pointer;font:inherit;font-size:14px;font-weight:700;color:var(--text);
   background:color-mix(in srgb,var(--violet) 14%,var(--surface));border:1px solid color-mix(in srgb,var(--violet) 45%,transparent);box-shadow:none;transition:background .2s,border-color .2s}
@@ -5302,6 +5301,7 @@ body.themed .vlink:hover,body.themed .vrow:hover .vt{color:var(--dk-ring);text-d
       letterboxd:S+'<circle cx="6.3" cy="12" r="3.6"/><circle cx="12" cy="12" r="3.6"/><circle cx="17.7" cy="12" r="3.6"/></svg>',
       saga:S+'<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 12.5 9 5 9-5"/><path d="m3 17 9 5 9-5"/></svg>',
       rubis:S+'<path d="M6 4h12l3.5 5L12 20.5 2.5 9z"/><path d="M2.5 9h19M9.5 4 8 9l4 11.5L16 9l-1.5-5"/></svg>',
+      _adm:S+'<rect x="5" y="11" width="14" height="9.5" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/><path d="M12 15v2"/></svg>',
       admin:S+'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>',
       roue:S+'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="1.8"/><path d="M12 3.5v6.7M12 13.8v6.7M3.5 12h6.7M13.8 12h6.7"/></svg>'
     };
@@ -5322,7 +5322,10 @@ body.themed .vlink:hover,body.themed .vrow:hover .vt{color:var(--dk-ring);text-d
     var list=[],nodes=[],sel=0,rot=0;
 
     function avail(){
-      return [].filter.call(navLinks,function(a){return getComputedStyle(a).display!=='none'}).map(function(a){var t=a.getAttribute('href').slice(1);return{t:t,label:label(t)}});
+      var l=[].filter.call(navLinks,function(a){return getComputedStyle(a).display!=='none'}).map(function(a){var t=a.getAttribute('href').slice(1);return{t:t,label:label(t)}});
+      /* accès admin : ouvre la fenêtre de connexion (ou de déconnexion si on est déjà admin) */
+      l.push({t:'_adm',label:isAdmin?'Admin (connecté)':'Accès admin'});
+      return l;
     }
     function select(i){
       var n=list.length,step=360/n;sel=((i%n)+n)%n;
@@ -5355,6 +5358,7 @@ body.themed .vlink:hover,body.themed .vrow:hover .vt{color:var(--dk-ring);text-d
     }
     function close(t){
       rad.classList.remove('on');btn.setAttribute('aria-expanded','false');
+      if(t==='_adm'){btn.focus({preventScroll:true});openAdm();return}
       if(t&&t!==curTab)go(t);
       btn.focus({preventScroll:true});
     }
