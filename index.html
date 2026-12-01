@@ -873,8 +873,8 @@ body:not(.admin) .sadm{display:none!important}
 .hlist .hsech{padding:16px 14px 8px;margin:0}
 .hlist .hsech:first-child{padding-top:8px}
 .hlist{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden}
-.hlrow{display:grid;grid-template-columns:minmax(0,1fr) 150px 170px 140px;gap:12px;align-items:center;padding:11px 18px;border-bottom:1px solid var(--line);font-size:14px;color:#cfcddb}
-body.admin .hlrow{grid-template-columns:minmax(0,1fr) 150px 170px 140px 84px}
+.hlrow{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:12px;align-items:center;padding:11px 18px;border-bottom:1px solid var(--line);font-size:14px;color:#cfcddb}
+body.admin .hlrow{grid-template-columns:minmax(0,1fr) 150px 84px}
 body:not(.admin) .hlrow>.hlx{display:none}
 .hlrow:last-child{border-bottom:0}
 .hlrow:not(.hlhead):hover{background:rgba(255,255,255,.03)}
@@ -895,7 +895,7 @@ body:not(.admin) .hlrow>.hlx{display:none}
   .hlhead{display:none}
   .hlrow,body.admin .hlrow{grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:12px 14px}
   .hlrow>span{text-align:left}
-  .hlrow>span:nth-child(2),.hlrow>span:nth-child(4){text-align:right}
+  .hlrow>span:nth-child(2){text-align:right}
   .hlrow>.hlx{grid-column:1/-1;text-align:left}
 }
 /* ===== roue événement (thèmes : themes.js) ===== */
@@ -2468,7 +2468,7 @@ body.themed .vlink:hover,body.themed .vrow:hover .vt{color:var(--dk-ring);text-d
     if(!sagas.length){box.appendChild(el('p','empty-msg','Aucune saga pour l’instant.'));return}
     if(list){
       var hh=el('div','hlrow hlhead');
-      ['Film','Note viewers','','',''].forEach(function(t,i){hh.appendChild(el('span',i===4?'hlx':'',t))});
+      ['Film','Note viewers',''].forEach(function(t,i){hh.appendChild(el('span',i===2?'hlx':'',t))});
       box.appendChild(hh);
     }
     var shownG=0;
@@ -2495,7 +2495,7 @@ body.themed .vlink:hover,body.themed .vrow:hover .vt{color:var(--dk-ring);text-d
           tb.appendChild(el('i','','#'+(x.i+1)));tb.appendChild(document.createTextNode(dispTitle(f.film)));r.appendChild(tb);
           var nt=window.CINE_NOTES&&window.CINE_NOTES[f.film],sn;
           if(nt&&nt.avg){sn=el('span','hln','★ '+nt.avg.toFixed(2).replace('.',','));sn.appendChild(el('small','','('+nt.count+')'))}else sn=el('span','hlnone','—');
-          r.appendChild(sn);r.appendChild(el('span','hlnone','—'));r.appendChild(el('span','hlnone','—'));
+          r.appendChild(sn);
           var sx=el('span','hlx'),d=el('button','soft hledit','Supprimer');d.type='button';d.onclick=function(){sagaFilmDel(g.id,x.i)};sx.appendChild(d);r.appendChild(sx);
           box.appendChild(r);return;
         }
@@ -2545,11 +2545,11 @@ body.themed .vlink:hover,body.themed .vrow:hover .vt{color:var(--dk-ring);text-d
     $('hres').textContent=histQ.trim()?(shown.length+' résultat'+(shown.length>1?'s':'')+' sur '+sorted.length):'';
     if(!shown.length)box.appendChild(el('p','empty-msg','Aucun film trouvé pour « '+histQ.trim()+' ».'));
     function sections(add){shown.forEach(function(h,i){add(h,i)})}
-    /* mode compact : une ligne par film (titre, note des viewers, demandeur, date) */
+    /* mode compact : une ligne par film (titre, note des viewers). Demandeur et date : dans la fiche du film */
     if(histView==='list'){
       if(!shown.length){box.classList.remove('hlist');return}
       var hh=el('div','hlrow hlhead');
-      ['Film','Note viewers','Demandé par','Date vu',''].forEach(function(t,i){hh.appendChild(el('span',i===4?'hlx':'',t))});
+      ['Film','Note viewers',''].forEach(function(t,i){hh.appendChild(el('span',i===2?'hlx':'',t))});
       box.appendChild(hh);
       var addRow=function(h){
         var r=el('div','hlrow'+(h===nextH?' isnext':''));
@@ -2563,10 +2563,6 @@ body.themed .vlink:hover,body.themed .vrow:hover .vt{color:var(--dk-ring);text-d
         if(nt&&nt.avg){sn=el('span','hln','★ '+nt.avg.toFixed(2).replace('.',','));sn.appendChild(el('small','','('+nt.count+')'))}
         else sn=el('span','hlnone','—');
         r.appendChild(sn);
-        var sb=el('span','');
-        if(h.by){var bv=el('button','vlink',h.by);bv.type='button';bv.setAttribute('data-viewer',h.by);sb.appendChild(bv)}else{sb.className='hlnone';sb.textContent='—'}
-        r.appendChild(sb);
-        r.appendChild(el('span',h.date?'':'hlnone',h.date?new Date(h.date).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}):'—'));
         var sx=el('span','hlx'),ed=el('button','soft hledit','Modifier');ed.type='button';ed.onclick=function(){openEdit(h.film)};sx.appendChild(ed);r.appendChild(sx);
         box.appendChild(r);
       };
@@ -2588,9 +2584,6 @@ body.themed .vlink:hover,body.themed .vrow:hover .vt{color:var(--dk-ring);text-d
       var NB='\u00a0';
       c.appendChild(el('small','hnum',h.num?'Cinédimanche n°'+h.num:NB));
       var tt=el('b','',dispTitle(h.film));tt.title=dispTitle(h.film);c.appendChild(tt);
-      var byl=el('small','','Demandé par ');if(h.by){var bvl=el('button','vlink',h.by);bvl.type='button';bvl.setAttribute('data-viewer',h.by);byl.appendChild(bvl)}byl.title='Demandé par '+h.by;
-      c.appendChild(h.by?byl:el('small','',NB));
-      if(anyDate)c.appendChild(el('small','',h.date?new Date(h.date).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}):NB));
       var nt=window.CINE_NOTES&&window.CINE_NOTES[h.film];
       if(!(nt&&nt.avg))c.appendChild(el('small','hnote',NB));
       if(nt&&nt.avg){
@@ -4143,6 +4136,14 @@ body.themed .vlink:hover,body.themed .vrow:hover .vt{color:var(--dk-ring);text-d
     if(info&&info.runtime)meta.push(Math.floor(info.runtime/60)+' h '+('0'+(info.runtime%60)).slice(-2));
     if(info&&info.genres&&info.genres.length)meta.push(info.genres.slice(0,3).join(', '));
     if(meta.length)main.appendChild(el('p','fmeta',meta.join(' · ')));
+    /* demandeur et date de visionnage : visibles uniquement ici, pas dans la liste */
+    var hE=hist.filter(function(x){return x.film===t})[0];
+    if(hE&&(hE.by||hE.date)){
+      var who=el('p','fmeta fwho');
+      if(hE.by){who.appendChild(document.createTextNode('Demandé par '));var wb=el('button','vlink',hE.by);wb.type='button';wb.setAttribute('data-viewer',hE.by);who.appendChild(wb)}
+      if(hE.date){if(hE.by)who.appendChild(document.createTextNode(' · '));who.appendChild(document.createTextNode('Vu le '+new Date(hE.date).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})))}
+      main.appendChild(who);
+    }
     var syn;
     if(!hasKey&&!(info&&info.overview))syn=el('p','fsyn muted','Ajoute une clé TMDB (bouton Réglages) pour afficher le synopsis.');
     else if(!info)syn=el('p','fsyn muted','Chargement…');
