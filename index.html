@@ -3756,12 +3756,18 @@ body.themed .vlink:hover,body.themed .vrow:hover .vt{color:var(--dk-ring);text-d
   function hAdd(){var f=$('hfilm').value;if(!f.trim())return;histAdd(f,$('hby').value,0,0,parseInt($('hnum').value,10)||0);$('hfilm').value='';$('hby').value='';$('hnum').value='';$('hfilm').focus()}
   $('hadd').onclick=hAdd;
   $('hexport').onclick=function(){
-    /* Cinédimanche : « num;film » (ou « film » sans numéro). Sagas : « film;;nom de la saga » (le script ignore la 3e colonne). Titre original si connu : Letterboxd le retrouve mieux. */
-    var lines=hist.slice().sort(function(a,b){return (a.num||0)-(b.num||0)}).map(function(x){return x.num?x.num+';'+x.film:x.film}),seen={};
+    /* Cinédimanche : « num;film;slug » (ou « film;slug » sans numéro). Sagas : « film;slug;nom de la saga ».
+       Le slug Letterboxd vient des notes déjà récupérées (vide s'il n'est pas encore connu : le script cherchera alors tout seul).
+       Titre original si connu : Letterboxd le retrouve mieux. */
+    function slugOf(t,alt){var n=(window.CINE_NOTES&&(notesFor(t)||(alt&&notesFor(alt))))||null;return n&&typeof n.slug==='string'&&/^[A-Za-z0-9_.-]+$/.test(n.slug)?n.slug:''}
+    var lines=hist.slice().sort(function(a,b){return (a.num||0)-(b.num||0)}).map(function(x){
+      var sg=slugOf(x.film),base=x.num?x.num+';'+x.film:x.film;
+      return sg?base+';'+sg:base;
+    }),seen={};
     sagas.forEach(function(g){g.films.forEach(function(f){
       var ti=String(f.orig||f.film).replace(/;/g,','),k=normTxt(ti)+'|'+normTxt(g.name);
       if(!ti.trim()||seen[k])return;seen[k]=1;
-      lines.push(ti+';;'+g.name.replace(/;/g,','));
+      lines.push(ti+';'+slugOf(ti,f.film)+';'+g.name.replace(/;/g,','));
     })});
     var t=lines.join('\n')+'\n';
     var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/plain;charset=utf-8'}));a.download='films.txt';
