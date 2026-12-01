@@ -851,6 +851,7 @@ html.dans-elmatte0{scrollbar-gutter:auto}
 .hsech::after{content:"";order:3;flex:1;height:1px;align-self:center;background:var(--line)}
 .hsech:not(:first-child){margin-top:16px}
 /* dans la vue sagas, le titre du groupe dit déjà la saga : pas de badge sur chaque film */
+.hsech .hsrate{color:#f5c518;font-weight:700}
 .hsemp{grid-column:1/-1;margin:0;font-size:13px;color:var(--muted)}
 .hlist .hsemp{padding:0 14px 12px}
 .sadd,.sfilm{grid-column:1/-1}
@@ -863,7 +864,8 @@ html.dans-elmatte0{scrollbar-gutter:auto}
 .hlist .sadd{padding:14px 14px 6px}
 .hlist .sfilm{padding:0 14px 10px}
 body:not(.admin) .sadm{display:none!important}
-#historique.sagaview .hadd,#historique.sagaview #himpnote,#historique.sagaview .hbanner{display:none!important}
+/* vue Sagas : on garde Exporter et Importer (films.txt contient aussi les films des sagas), on cache le reste */
+#historique.sagaview #hnum,#historique.sagaview #hfilm,#historique.sagaview #hby,#historique.sagaview #hadd,#historique.sagaview #hbackup,#historique.sagaview .hbanner{display:none!important}
 .admsg{grid-template-columns:34px minmax(0,1fr) auto}
 .admpos{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:800;color:#fff;background:var(--violet)}
 .admsg .admtit small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -2324,7 +2326,7 @@ body.themed .vlink:hover,body.themed .vrow:hover .vt{color:var(--dk-ring);text-d
     return a.slice(0,100).map(function(g){
       if(!g||typeof g.name!=='string'||!g.name.trim())return null;
       return {id:/^[a-z0-9]{4,20}$/.test(String(g.id||''))?String(g.id):sagaId(),name:g.name.trim().slice(0,60),
-        films:(Array.isArray(g.films)?g.films:[]).slice(0,100).map(function(f){var t=f&&typeof f.film==='string'?f.film.trim().slice(0,80):'';return t?{film:t}:null}).filter(Boolean)};
+        films:(Array.isArray(g.films)?g.films:[]).slice(0,100).map(function(f){var t=f&&typeof f.film==='string'?f.film.trim().slice(0,80):'';if(!t)return null;var o={film:t},og=f&&typeof f.orig==='string'?f.orig.trim().slice(0,80):'';if(og&&og!==t)o.orig=og;return o}).filter(Boolean)};
     }).filter(Boolean);
   }
   function sagasLoadLocal(){try{sagas=sagasClean(JSON.parse(localStorage.getItem('cine_sagas')||'[]'));sagasTs=parseInt(localStorage.getItem('cine_sagas_ts'),10)||0}catch(e){}}
@@ -2416,8 +2418,10 @@ body.themed .vlink:hover,body.themed .vrow:hover .vt{color:var(--dk-ring);text-d
       parts.sort(function(a,b){return (a.release_date||'9999').localeCompare(b.release_date||'9999')});
       var have={};g.films.forEach(function(f){have[normTxt(f.film)]=1});
       mine.parts=parts.map(function(p){
-        var t=(p.title||p.original_title||'').slice(0,80);
-        return {title:t,alt:normTxt(p.original_title||''),year:(p.release_date||'').slice(0,4),poster:p.poster_path?'https://image.tmdb.org/t/p/w92'+p.poster_path:'',
+        var t=(p.title||p.original_title||'').slice(0,80),oo=(p.original_title||'').trim().slice(0,80);
+        /* titre original gardé seulement s'il est en alphabet latin : c'est celui que Letterboxd connaît (exporté dans films.txt) */
+        if(!oo||oo===t||!/^[\u0000-\u024F\u2018-\u201F\u2013\u2014]+$/.test(oo))oo='';
+        return {title:t,orig:oo,alt:normTxt(p.original_title||''),year:(p.release_date||'').slice(0,4),poster:p.poster_path?'https://image.tmdb.org/t/p/w92'+p.poster_path:'',
           on:!!(have[normTxt(t)]||(p.original_title&&have[normTxt(p.original_title)]))};
       }).filter(function(p){return p.title});
       sgDraw();
@@ -2434,7 +2438,7 @@ body.themed .vlink:hover,body.themed .vrow:hover .vt{color:var(--dk-ring);text-d
     /* films cochés (dans l'ordre de sortie), puis les films ajoutés à la main qui ne font pas partie de la collection */
     var known={};sgCur.parts.forEach(function(p){known[normTxt(p.title)]=1;if(p.alt)known[p.alt]=1});
     var extras=g.films.filter(function(f){return !known[normTxt(f.film)]});
-    g.films=sgCur.parts.filter(function(p){return p.on}).map(function(p){return{film:p.title}}).concat(extras);
+    g.films=sgCur.parts.filter(function(p){return p.on}).map(function(p){var o={film:p.title};if(p.orig)o.orig=p.orig;return o}).concat(extras);
     sgClose();sagasTouch();
   };
   function sagaFilmDel(id,i){var g=sagaById(id);if(!g)return;g.films.splice(i,1);sagasTouch()}
@@ -2479,6 +2483,9 @@ body.themed .vlink:hover,body.themed .vrow:hover .vt{color:var(--dk-ring);text-d
       shownG++;
       var hd=el('div','hsech',g.name);
       hd.appendChild(el('small','',g.films.length+' film'+(g.films.length>1?'s':'')));
+      /* note de la saga : moyenne des moyennes des viewers sur ses films notés */
+      var av=g.films.map(function(f){var n=notesFor(f.film);return n&&n.avg?n.avg:0}).filter(Boolean);
+      if(av.length){var sr=el('small','hsrate','★ '+(av.reduce(function(a,b){return a+b},0)/av.length).toFixed(2).replace('.',',')+' / 5');sr.title='Moyenne des notes des viewers sur '+av.length+' film'+(av.length>1?'s':'');hd.appendChild(sr)}
       var dl=el('button','soft shdel sadm','Supprimer la saga');dl.type='button';
       dl.onclick=function(){if(confirm('Supprimer la saga « '+g.name+' »'+(g.films.length?' et ses '+g.films.length+' film'+(g.films.length>1?'s':''):'')+' ?'))sagaDel(g.id)};
       var pk=el('button','soft shpick sadm','Choisir les films');pk.type='button';pk.onclick=function(){sgOpen(g.id)};
@@ -2493,7 +2500,7 @@ body.themed .vlink:hover,body.themed .vrow:hover .vt{color:var(--dk-ring);text-d
         if(list){
           var r=el('div','hlrow'),tb=el('button','hlt');tb.type='button';tb.title=dispTitle(f.film);tb.onclick=function(){openFilm(f.film)};
           tb.appendChild(el('i','','#'+(x.i+1)));tb.appendChild(document.createTextNode(dispTitle(f.film)));r.appendChild(tb);
-          var nt=window.CINE_NOTES&&window.CINE_NOTES[f.film],sn;
+          var nt=notesFor(f.film),sn;
           if(nt&&nt.avg){sn=el('span','hln','★ '+nt.avg.toFixed(2).replace('.',','));sn.appendChild(el('small','','('+nt.count+')'))}else sn=el('span','hlnone','—');
           r.appendChild(sn);
           var sx=el('span','hlx'),d=el('button','soft hledit','Supprimer');d.type='button';d.onclick=function(){sagaFilmDel(g.id,x.i)};sx.appendChild(d);r.appendChild(sx);
@@ -2507,6 +2514,12 @@ body.themed .vlink:hover,body.themed .vrow:hover .vt{color:var(--dk-ring);text-d
         c.appendChild(a);
         c.appendChild(el('small','hnum','Film '+(x.i+1)));
         var tt=el('b','',dispTitle(f.film));tt.title=dispTitle(f.film);c.appendChild(tt);
+        var fn=notesFor(f.film);
+        if(fn&&fn.avg){
+          var ns=el('small','hnote','★ '+fn.avg.toFixed(2).replace('.',',')+' / 5 ');
+          ns.appendChild(el('i','','('+fn.count+' note'+(fn.count>1?'s':'')+')'));
+          c.appendChild(ns);
+        }else c.appendChild(el('small','hnote','\u00a0'));
         var d2=el('button','soft hdel','Supprimer');d2.type='button';d2.onclick=function(){sagaFilmDel(g.id,x.i)};
         var acts=el('div','hacts');acts.appendChild(d2);c.appendChild(acts);box.appendChild(c);
       });
@@ -3743,7 +3756,14 @@ body.themed .vlink:hover,body.themed .vrow:hover .vt{color:var(--dk-ring);text-d
   function hAdd(){var f=$('hfilm').value;if(!f.trim())return;histAdd(f,$('hby').value,0,0,parseInt($('hnum').value,10)||0);$('hfilm').value='';$('hby').value='';$('hnum').value='';$('hfilm').focus()}
   $('hadd').onclick=hAdd;
   $('hexport').onclick=function(){
-    var t=hist.slice().sort(function(a,b){return (a.num||0)-(b.num||0)}).map(function(x){return (x.num||'')+';'+x.film}).join('\n')+'\n';
+    /* Cinédimanche : « num;film » (ou « film » sans numéro). Sagas : « film;;nom de la saga » (le script ignore la 3e colonne). Titre original si connu : Letterboxd le retrouve mieux. */
+    var lines=hist.slice().sort(function(a,b){return (a.num||0)-(b.num||0)}).map(function(x){return x.num?x.num+';'+x.film:x.film}),seen={};
+    sagas.forEach(function(g){g.films.forEach(function(f){
+      var ti=String(f.orig||f.film).replace(/;/g,','),k=normTxt(ti)+'|'+normTxt(g.name);
+      if(!ti.trim()||seen[k])return;seen[k]=1;
+      lines.push(ti+';;'+g.name.replace(/;/g,','));
+    })});
+    var t=lines.join('\n')+'\n';
     var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/plain;charset=utf-8'}));a.download='films.txt';
     document.body.appendChild(a);a.click();a.remove();
   };
@@ -3759,15 +3779,18 @@ body.themed .vlink:hover,body.themed .vrow:hover .vt{color:var(--dk-ring);text-d
       if(list)return {hist:list,num:(data&&data.num)||0,next:(data&&data.next)||''};
     }
     /* format films.txt : "num;film" ou "film" par ligne */
-    var out=[];
+    var out=[],sgl=[];
     text.split(/\r?\n/).forEach(function(l){
       l=l.trim();if(!l||l.charAt(0)==='{'||l.charAt(0)==='[')return;
       var p=l.split(';').map(function(x){return x.trim()}),num=0,film='',by='';
+      /* « film;;saga » : film d'une saga (pas un Cinédimanche) */
+      if(p.length>2&&!/^\d+$/.test(p[0])&&p[2]){if(p[0])sgl.push({film:p[0],saga:p[2]});return}
       if(p.length>1&&/^\d+$/.test(p[0])){num=parseInt(p[0],10);film=p[1];by=p[3]||''}
+      else if(p.length>1&&p[0]===''){film=p[1]}
       else{film=p[0]}
       if(film)out.push({film:film,by:by,date:0,round:0,num:num});
     });
-    return out.length?{hist:out,num:0,next:''}:null;
+    return (out.length||sgl.length)?{hist:out,num:0,next:'',sagaLines:sgl}:null;
   }
   function cleanHist(a){
     return a.filter(function(h){return h&&typeof h.film==='string'&&h.film.trim()}).map(function(h){
@@ -3776,20 +3799,34 @@ body.themed .vlink:hover,body.themed .vrow:hover .vt{color:var(--dk-ring);text-d
       return c;
     });
   }
+  /* films de saga d'un films.txt : crée les sagas manquantes et ajoute les films absents */
+  function sagaImport(lines){
+    var n=0;
+    lines.forEach(function(l){
+      var g=sagas.filter(function(x){return normTxt(x.name)===normTxt(l.saga)})[0];
+      if(!g){g={id:sagaId(),name:l.saga.slice(0,60),films:[]};sagas.push(g)}
+      var k=normTxt(l.film);
+      if(g.films.some(function(f){return normTxt(f.film)===k||(f.orig&&normTxt(f.orig)===k)}))return;
+      g.films.push({film:l.film.slice(0,80)});n++;
+    });
+    if(lines.length)sagasTouch();
+    return n;
+  }
   function doImport(file){
     var rd=new FileReader();
     rd.onerror=function(){impNote('Impossible de lire ce fichier.',true)};
     rd.onload=function(){
       var r=parseImport(String(rd.result||''));
       if(!r){impNote('Fichier non reconnu : utilise historique.js, un .json de sauvegarde ou films.txt.',true);return}
-      var inc=cleanHist(r.hist);
-      if(!inc.length){impNote('Aucun film trouvé dans ce fichier.',true);return}
+      var inc=cleanHist(r.hist),sgl=r.sagaLines||[];
+      if(!inc.length&&!sgl.length){impNote('Aucun film trouvé dans ce fichier.',true);return}
       var replace=false;
-      if(hist.length){
+      if(hist.length&&inc.length){
         replace=confirm('Le fichier contient '+inc.length+' film'+(inc.length>1?'s':'')+'.\n\nOK = REMPLACER l’historique actuel ('+hist.length+' films)\nAnnuler = FUSIONNER (ajouter seulement les films manquants)');
       }
-      var added=0;
-      if(replace||!hist.length){hist=inc;added=inc.length}
+      var added=0,sadded=sagaImport(sgl);
+      if(!inc.length){}
+      else if(replace||!hist.length){hist=inc;added=inc.length}
       else{
         inc.forEach(function(h){
           var dup=hist.some(function(x){return x.film.toLowerCase()===h.film.toLowerCase()&&(x.num||0)===(h.num||0)});
@@ -3799,7 +3836,7 @@ body.themed .vlink:hover,body.themed .vrow:hover .vt{color:var(--dk-ring);text-d
       setNum();
       if(r.next){try{localStorage.setItem('cine_next',r.next)}catch(e){}}
       histSave();histSig='';nextSig='';bannerSig='';renderHistory();if(typeof renderNext==='function')renderNext();
-      impNote((replace?'Historique remplacé : ':'Fusion terminée : ')+added+' film'+(added>1?'s':'')+' '+(replace?'chargé'+(added>1?'s':''):'ajouté'+(added>1?'s':''))+' ('+hist.length+' au total).');
+      impNote((inc.length?(replace?'Historique remplacé : ':'Fusion terminée : ')+added+' film'+(added>1?'s':'')+' '+(replace?'chargé'+(added>1?'s':''):'ajouté'+(added>1?'s':''))+' ('+hist.length+' au total).':'')+(sadded?(inc.length?' ':'')+sadded+' film'+(sadded>1?'s':'')+' de saga ajouté'+(sadded>1?'s':'')+'.':''));
     };
     rd.readAsText(file,'utf-8');
   }
@@ -4067,11 +4104,21 @@ body.themed .vlink:hover,body.themed .vrow:hover .vt{color:var(--dk-ring);text-d
   pullNotes();
   /* ---- fenêtre film (clic sur une cover) ---- */
   var filmDlgTitle='',fly=null;
-  function notesFor(title){
-    var N=window.CINE_NOTES;if(!N)return null;
+  function notesGet(N,title){
     if(N[title])return N[title];
     var k=normTxt(title);
     for(var key in N){if(Object.prototype.hasOwnProperty.call(N,key)&&normTxt(key)===k)return N[key]}
+    return null;
+  }
+  function notesFor(title){
+    var N=window.CINE_NOTES;if(!N)return null;
+    var r=notesGet(N,title);if(r)return r;
+    /* film d'une saga exporté sous son titre original (films.txt) : on cherche aussi sous ce titre */
+    var k=normTxt(title);
+    for(var i=0;i<sagas.length;i++)for(var j=0;j<sagas[i].films.length;j++){
+      var f=sagas[i].films[j];
+      if(f.orig&&normTxt(f.film)===k){r=notesGet(N,f.orig);if(r)return r}
+    }
     return null;
   }
   /* étoiles : v entre 0 et 5, chaque étoile se remplit après un délai (d0 + i × step, en secondes) */
