@@ -3993,6 +3993,7 @@ body.themed .vlink:hover,body.themed .vrow:hover .vt{color:var(--dk-ring);text-d
       if(!j||!j.notes||typeof j.notes!=='object'||Array.isArray(j.notes))return;
       window.CINE_NOTES=Object.assign({},window.CINE_NOTES||{},j.notes);
       histSig='';renderHistory();
+      if(curTab==='saga'){SAGA.key='';renderSaga()}
     }catch(e){}
   }
   async function pullRemote(){
@@ -4104,10 +4105,19 @@ body.themed .vlink:hover,body.themed .vrow:hover .vt{color:var(--dk-ring);text-d
   pullNotes();
   /* ---- fenêtre film (clic sur une cover) ---- */
   var filmDlgTitle='',fly=null;
+  /* clé « souple » : sans accents ni ponctuation, apostrophes courbes, « 1ère / 1re », « - » ou « : » ne changent rien */
+  function lk(t){
+    return String(t||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/&/g,' and ')
+      .replace(/\b1(?:ere|re|er)\b/g,'1').replace(/\b2(?:eme|e|nd)\b/g,'2').replace(/[^a-z0-9]+/g,' ').trim();
+  }
+  /* films de la page « Saga » (titre TMDB → titre original + ID TMDB) : sert à retrouver leurs notes et leur fiche */
+  var SAGA_ALIAS={};
   function notesGet(N,title){
+    if(!title)return null;
     if(N[title])return N[title];
-    var k=normTxt(title);
-    for(var key in N){if(Object.prototype.hasOwnProperty.call(N,key)&&normTxt(key)===k)return N[key]}
+    var k=normTxt(title),k2=lk(title),key;
+    for(key in N){if(Object.prototype.hasOwnProperty.call(N,key)&&normTxt(key)===k)return N[key]}
+    for(key in N){if(Object.prototype.hasOwnProperty.call(N,key)&&lk(key)===k2)return N[key]}
     return null;
   }
   function notesFor(title){
@@ -4119,6 +4129,8 @@ body.themed .vlink:hover,body.themed .vrow:hover .vt{color:var(--dk-ring);text-d
       var f=sagas[i].films[j];
       if(f.orig&&normTxt(f.film)===k){r=notesGet(N,f.orig);if(r)return r}
     }
+    var al=SAGA_ALIAS[title];
+    if(al&&al.orig){r=notesGet(N,al.orig);if(r)return r}
     return null;
   }
   /* étoiles : v entre 0 et 5, chaque étoile se remplit après un délai (d0 + i × step, en secondes) */
@@ -4307,7 +4319,7 @@ body.themed .vlink:hover,body.themed .vrow:hover .vt{color:var(--dk-ring);text-d
   function loadNext(title){
     if(!title||!tmdbKey()||(title in nextRaw)||nextPend[title])return;
     nextPend[title]=1;
-    var p=parseFilm(title),forced=(filmOvr[title]&&parseInt(filmOvr[title].tmdb,10))||0;
+    var p=parseFilm(title),forced=(filmOvr[title]&&parseInt(filmOvr[title].tmdb,10))||(SAGA_ALIAS[title]&&SAGA_ALIAS[title].id)||0;
     function search(withYear){
       return tmdbGet('/search/movie','&include_adult=false&query='+encodeURIComponent(p.q)+(withYear&&p.y?'&year='+p.y:'')).then(function(j){return (j.results||[])[0]||null});
     }
@@ -4709,9 +4721,11 @@ body.themed .vlink:hover,body.themed .vrow:hover .vt{color:var(--dk-ring);text-d
       if(dated.length)st.appendChild(el('span','','de '+dated[0].release_date.slice(0,4)+' à '+dated[dated.length-1].release_date.slice(0,4)));
       if(rated.length){var sp=el('span','','Moyenne TMDB : ');sp.appendChild(el('b','','★ '+(rated.reduce(function(t,p){return t+p.vote_average},0)/rated.length).toFixed(1).replace('.',',')+' / 10'));st.appendChild(sp)}
       intro.appendChild(st);
-      $('sagasub').textContent='Les films de la saga, dans l’ordre de sortie · clique sur une affiche pour ouvrir sa page Letterboxd';
+      $('sagasub').textContent='Les films de la saga, dans l’ordre de sortie · clique sur une affiche pour ouvrir sa fiche (notes des viewers) · Ctrl+clic : page Letterboxd';
       parts.forEach(function(p,i){
-        var a=el('a','sagac');a.href='https://letterboxd.com/tmdb/'+p.id+'/';a.target='_blank';a.rel='noopener';a.title=(p.title||'')+' – voir sur Letterboxd';
+        var a=el('a','sagac');a.href='https://letterboxd.com/tmdb/'+p.id+'/';a.target='_blank';a.rel='noopener';a.title=(p.title||'')+' – ouvrir la fiche';
+        SAGA_ALIAS[p.title||'']={orig:p.original_title&&p.original_title!==p.title?p.original_title:'',id:p.id};
+        a.onclick=function(e){if(e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||!p.title)return;e.preventDefault();openFilm(p.title)};
         a.appendChild(el('span','ord',String(i+1)));
         var po=el('div','poster');
         if(p.poster_path){var im=el('img');im.alt='Affiche : '+(p.title||'');im.loading='lazy';im.onerror=function(){this.replaceWith(el('span','noposter','🎬'))};im.src='https://image.tmdb.org/t/p/w342'+p.poster_path;po.appendChild(im)}
@@ -4720,6 +4734,8 @@ body.themed .vlink:hover,body.themed .vrow:hover .vt{color:var(--dk-ring);text-d
         a.appendChild(el('b','',p.title||''));
         a.appendChild(el('small','',(p.release_date||'').slice(0,4)||'À venir'));
         a.appendChild(el('small','rt',p.vote_count>0&&p.vote_average>0?'★ '+p.vote_average.toFixed(1).replace('.',',')+' / 10 sur TMDB':'Pas encore noté'));
+        var vn=notesFor(p.title||'');
+        if(vn&&vn.avg){var vs=el('small','rt','Viewers : ★ '+vn.avg.toFixed(2).replace('.',',')+' / 5 ');vs.appendChild(el('i','','('+vn.count+' note'+(vn.count>1?'s':'')+')'));a.appendChild(vs)}
         var h=hist.filter(function(x){var o=filmOvr[x.film];return (o&&+o.tmdb===p.id)||n2(x.film)===n2(p.title)||n2(dispTitle(x.film))===n2(p.title)})[0];
         if(h)a.appendChild(el('small','seen','Vu au cinédimanche'+(h.num?' n°'+h.num:'')));
         list.appendChild(a);
