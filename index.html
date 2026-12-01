@@ -805,8 +805,9 @@ html.dans-elmatte0{scrollbar-gutter:auto}
   background:color-mix(in srgb,var(--violet) 14%,var(--surface));border:1px solid color-mix(in srgb,var(--violet) 45%,transparent);box-shadow:none;transition:background .2s,border-color .2s}
 /* centré dans la barre, quelle que soit la largeur du point de connexion et du cadenas */
 .dans-elmatte0 nav{min-height:56px}
-.dans-elmatte0 #radbtn{position:absolute;left:50%;top:calc(50% - 4px);transform:translate(-50%,-50%)}
-#radbtn:hover{background:color-mix(in srgb,var(--violet) 26%,var(--surface));border-color:var(--violet)}
+.dans-elmatte0 #radbtn{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 8px);transform:translateX(-50%);z-index:19;
+  background:color-mix(in srgb,var(--violet) 18%,var(--bg));-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 4px 18px rgba(0,0,0,.45)}
+#radbtn:hover{background:color-mix(in srgb,var(--violet) 30%,var(--bg));border-color:var(--violet)}
 #radbtn .rb-ic{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--violet);color:#fff}
 #radbtn .rb-ic svg{width:17px;height:17px}
 /* menu radial */
@@ -5326,7 +5327,7 @@ body.themed .vlink:hover,body.themed .vrow:hover .vt{color:var(--dk-ring);text-d
 
     var btn=document.createElement('button');btn.type='button';btn.id='radbtn';
     btn.setAttribute('aria-haspopup','dialog');btn.setAttribute('aria-expanded','false');
-    navEl.insertBefore(btn,navEl.querySelector('.spacer'));
+    document.body.appendChild(btn);   /* hors de la barre : le bouton reste fixe en haut, même quand on fait défiler la page */
     var rad=document.createElement('div');rad.id='rad';rad.setAttribute('role','dialog');rad.setAttribute('aria-modal','true');rad.setAttribute('aria-label','Choisir un onglet');
     rad.innerHTML='<div class="rad-stage"><div class="rad-orbit"></div><div class="rad-dot"></div>'+
       '<div class="rad-core"><b aria-live="polite"></b><button type="button" class="rad-go">Ouvrir →</button></div></div>';
