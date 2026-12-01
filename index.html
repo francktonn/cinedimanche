@@ -1116,6 +1116,36 @@ body:not(.hassaga) nav a[href="#saga"]{display:none}
 .sagac small{font-size:12px;color:var(--muted)}
 .sagac small.rt{color:var(--gold);font-weight:800;font-size:13px}
 .sagac small.seen{color:var(--a1);font-weight:700}
+/* ===== onglet « Idées de films » ===== */
+body.tab-idees .hero,body.tab-idees #roue,body.tab-idees #resultsec,body.tab-idees footer{display:none}
+body:not(.tab-idees) #idees{display:none}
+#idees{padding-top:44px;padding-bottom:40px}
+#idees>.sub{margin-bottom:14px}
+.ideepanel{display:flex;flex-direction:column;gap:18px;margin-bottom:14px}
+.idgrp h3{margin:0 0 8px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:800}
+.idchips{display:flex;flex-wrap:wrap;gap:8px}
+.idchip{min-height:0;padding:7px 14px;border-radius:999px;font-size:13px;font-weight:700;background:transparent;color:var(--text);border:1px solid var(--line);box-shadow:none}
+.idchip:hover{border-color:var(--a1)}
+.idchip[aria-pressed="true"]{background:var(--a1);color:#0b0a10;border-color:var(--a1)}
+.idrow{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+.idrow input[type=number]{flex:0 0 96px;width:96px}
+.idrow select{font:inherit;font-size:14px;font-weight:600;color:var(--text);background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.idrow .sep{color:var(--muted);font-weight:700}
+#idgo{align-self:flex-start;padding:13px 26px;font-size:15px}
+#idstatus{min-height:1.4em;margin:0 0 10px}
+.idres{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px}
+.idc{display:flex;flex-direction:column;gap:6px;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px}
+.idc .idposter{display:block;width:100%;padding:0;border:0;border-radius:12px;overflow:hidden;background:var(--surface2);aspect-ratio:2/3;cursor:pointer;box-shadow:none}
+.idc .idposter img{display:block;width:100%;height:100%;object-fit:cover}
+.idc .idposter .noposter{display:grid;place-items:center;height:100%;font-size:40px}
+.idc b{font-size:16px;line-height:1.25;overflow-wrap:anywhere}
+.idc small{font-size:12px;color:var(--muted)}
+.idc small.rt{color:var(--gold);font-weight:800;font-size:13px}
+.idc p{margin:2px 0 0;font-size:13px;line-height:1.5;color:var(--muted);display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.idc .idact{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:6px}
+.idc .idact button,.idc .idact a{padding:7px 12px;min-height:0;font-size:12px;border-radius:10px;text-decoration:none}
+.idc .idact a{background:var(--surface2);color:var(--muted);border:1px solid var(--line);font-weight:700}
+.idc .idact a:hover{color:var(--text)}
 @media(max-width:699px){.dkframe .sagagrid{padding:0}}
 /* ===== fenêtre de choix du thème ===== */
 #evtheme[hidden],#sitesel[hidden]{display:none}
@@ -1284,6 +1314,7 @@ body.themed .vlink:hover,body.themed .vrow:hover .vt{color:var(--dk-ring);text-d
   <a href="#historique">Historique</a>
   <a href="#letterboxd">Letterboxd</a>
   <a href="#saga">Saga en cours</a>
+  <a href="#idees">Idées de films</a>
   <a href="#rubis">RUBIS</a>
   <a href="#admin">Tableau de bord</a>
   <a href="#roue">La roue</a>
@@ -1477,6 +1508,24 @@ body.themed .vlink:hover,body.themed .vrow:hover .vt{color:var(--dk-ring);text-d
   <p class="sub" id="sagasub"></p>
   <div class="panel sagaintro" id="sagaintro"></div>
   <div class="dkframe"><div class="sagagrid dkscroll" id="sagalist"></div></div>
+</section>
+
+<section id="idees" aria-label="Idées de films">
+  <h2>Idées de films</h2>
+  <p class="sub">Pas d’idée pour le prochain cinédimanche ? Choisis les genres que tu aimes et une période : on te tire 3 films au hasard, bien notés sur TMDB.</p>
+  <div class="panel ideepanel">
+    <div class="idgrp"><h3>Genres que tu aimes</h3><div class="idchips" id="idgenres"></div>
+      <label class="chk"><input type="checkbox" id="idall" style="flex:0 0 auto"> Le film doit avoir tous les genres choisis (sinon : au moins un)</label></div>
+    <div class="idgrp"><h3>Année de sortie</h3>
+      <div class="idrow"><input type="number" id="idfrom" placeholder="De" min="1888" max="2100" aria-label="Année de sortie : à partir de"><span class="sep">à</span><input type="number" id="idto" placeholder="Jusqu’à" min="1888" max="2100" aria-label="Année de sortie : jusqu’à"></div>
+      <div class="idchips" id="idperiods" style="margin-top:10px"></div></div>
+    <div class="idgrp"><h3>Note minimale (TMDB, sur 10)</h3>
+      <div class="idrow"><select id="idmin" aria-label="Note minimale"><option value="6">6 et plus</option><option value="6.5">6,5 et plus</option><option value="7">7 et plus</option><option value="7.5">7,5 et plus</option><option value="8">8 et plus</option></select>
+      <label class="chk" style="margin:0"><input type="checkbox" id="idseen" style="flex:0 0 auto"> Écarter les films déjà vus au cinédimanche</label></div></div>
+    <button type="button" id="idgo">🎲 Tirer 3 films</button>
+  </div>
+  <p class="sub" id="idstatus" role="status"></p>
+  <div class="idres" id="idres"></div>
 </section>
 
 <section id="letterboxd">
@@ -4762,6 +4811,135 @@ body.themed .vlink:hover,body.themed .vrow:hover .vt{color:var(--dk-ring);text-d
       scheduleFit();
     });
   }
+  /* ---- onglet « Idées de films » : 3 films tirés au hasard (TMDB) selon les genres, la période et une note minimale ---- */
+  var IDEE_GENRES=[[28,'Action'],[12,'Aventure'],[16,'Animation'],[35,'Comédie'],[80,'Crime'],[99,'Documentaire'],[18,'Drame'],[10751,'Familial'],[14,'Fantastique'],[36,'Histoire'],[27,'Horreur'],[10402,'Musique'],[9648,'Mystère'],[10749,'Romance'],[878,'Science-fiction'],[53,'Thriller'],[10752,'Guerre'],[37,'Western']];
+  var IDEE_NAME={10770:'Téléfilm'};IDEE_GENRES.forEach(function(g){IDEE_NAME[g[0]]=g[1]});
+  var IDEE={g:{},from:'',to:'',min:'7',all:false,seen:true,shown:{},busy:0,built:false};
+  try{
+    var ij=JSON.parse(localStorage.getItem('cine_idees')||'null');
+    if(ij&&typeof ij==='object'){
+      if(ij.g&&typeof ij.g==='object')Object.keys(ij.g).forEach(function(k){if(IDEE_NAME[k]&&ij.g[k])IDEE.g[k]=true});
+      if(/^\d{4}$/.test(String(ij.from||'')))IDEE.from=String(ij.from);
+      if(/^\d{4}$/.test(String(ij.to||'')))IDEE.to=String(ij.to);
+      if(['6','6.5','7','7.5','8'].indexOf(String(ij.min))>-1)IDEE.min=String(ij.min);
+      IDEE.all=!!ij.all;IDEE.seen=ij.seen!==false;
+    }
+  }catch(e){}
+  function ideeSave(){try{localStorage.setItem('cine_idees',JSON.stringify({g:IDEE.g,from:IDEE.from,to:IDEE.to,min:IDEE.min,all:IDEE.all,seen:IDEE.seen}))}catch(e){}}
+  function ideeParams(){
+    var ids=Object.keys(IDEE.g).filter(function(k){return IDEE.g[k]});
+    var q='&include_adult=false&sort_by=popularity.desc&vote_count.gte=300&vote_average.gte='+encodeURIComponent(IDEE.min);
+    if(ids.length)q+='&with_genres='+encodeURIComponent(ids.join(IDEE.all?',':'|'));
+    /* documentaires et téléfilms écartés, sauf si le genre est choisi */
+    var wo=[99,10770].filter(function(g){return ids.indexOf(String(g))<0});
+    if(wo.length)q+='&without_genres='+encodeURIComponent(wo.join(','));
+    var cy=new Date().getFullYear(),f=parseInt(IDEE.from,10),t=parseInt(IDEE.to,10);
+    if(f>=1888&&t>=1888&&f>t){var x=f;f=t;t=x}
+    if(f>=1888&&f<=cy+1)q+='&primary_release_date.gte='+f+'-01-01';
+    if(t>=1888&&t<=cy+1)q+='&primary_release_date.lte='+t+'-12-31';
+    return q;
+  }
+  /* films déjà passés au cinédimanche ou dans une saga vue */
+  function ideeSeen(){
+    var S={};
+    hist.forEach(function(h){S[n2(h.film)]=1;S[n2(dispTitle(h.film))]=1;var o=filmOvr[h.film];if(o&&o.tmdb)S['#'+o.tmdb]=1});
+    sagas.forEach(function(g){g.films.forEach(function(f){S[n2(f.film)]=1;if(f.orig)S[n2(f.orig)]=1})});
+    return S;
+  }
+  function ideeShuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+  async function ideeDraw(){
+    var tok=++IDEE.busy,btn=$('idgo'),st=$('idstatus'),box=$('idres');
+    btn.disabled=true;st.textContent='Tirage en cours…';st.style.color='';
+    try{
+      var q=ideeParams(),seen=IDEE.seen?ideeSeen():{},pool=[],fallback=[],ids={},tried={};
+      var first=await tmdbGet('/discover/movie','&page=1'+q);
+      if(tok!==IDEE.busy)return;
+      var total=Math.min(first.total_pages||0,30);
+      function take(j){
+        (j.results||[]).forEach(function(m){
+          if(!m||!m.id||ids[m.id]||!m.poster_path||!(m.title||m.original_title))return;
+          if(seen['#'+m.id]||seen[n2(m.title)]||(m.original_title&&seen[n2(m.original_title)]))return;
+          ids[m.id]=1;
+          if(IDEE.shown[m.id])fallback.push(m);else pool.push(m);
+        });
+      }
+      if(total){
+        for(var n=0;n<6&&pool.length<3&&Object.keys(tried).length<total;n++){
+          var pg;do{pg=1+Math.floor(Math.random()*total)}while(tried[pg]);
+          tried[pg]=1;
+          var j=pg===1?first:await tmdbGet('/discover/movie','&page='+pg+q);
+          if(tok!==IDEE.busy)return;
+          take(j);
+        }
+      }
+      ideeShuffle(pool);ideeShuffle(fallback);
+      var picks=pool.concat(fallback).slice(0,3);
+      box.innerHTML='';
+      if(!picks.length){
+        st.textContent='Aucun film ne correspond : élargis la période, baisse la note minimale ou retire des genres.';
+        return;
+      }
+      picks.forEach(function(m){IDEE.shown[m.id]=1;box.appendChild(ideeCard(m))});
+      st.textContent=picks.length<3?'Seulement '+picks.length+' film'+(picks.length>1?'s':'')+' trouvé'+(picks.length>1?'s':'')+' avec ces critères.':'Voilà 3 idées. Pas convaincu ? Tire-en 3 autres.';
+      btn.textContent='🎲 Tirer 3 autres films';
+      scheduleFit();
+    }catch(e){
+      if(tok!==IDEE.busy)return;
+      st.textContent='TMDB est injoignable pour le moment, réessaie dans un instant.';st.style.color='#fca5a5';
+    }finally{
+      if(tok===IDEE.busy)btn.disabled=false;
+    }
+  }
+  function ideeCard(m){
+    var title=m.title||m.original_title,c=el('article','idc');
+    /* la fiche du film (fenêtre) retrouve le film par son identifiant TMDB */
+    SAGA_ALIAS[title]={orig:m.original_title&&m.original_title!==title?m.original_title:'',id:m.id};
+    var po=el('button','idposter');po.type='button';po.title=title+' – ouvrir la fiche';po.setAttribute('aria-label','Ouvrir la fiche de '+title);
+    var im=el('img');im.alt='Affiche : '+title;im.loading='lazy';im.onerror=function(){this.replaceWith(el('span','noposter','🎬'))};im.src='https://image.tmdb.org/t/p/w342'+m.poster_path;po.appendChild(im);
+    po.onclick=function(){openFilm(title)};
+    c.appendChild(po);
+    c.appendChild(el('b','',title));
+    var gn=(m.genre_ids||[]).map(function(g){return IDEE_NAME[g]}).filter(Boolean).slice(0,3).join(' · ');
+    c.appendChild(el('small','',[(m.release_date||'').slice(0,4),gn].filter(Boolean).join(' · ')));
+    c.appendChild(el('small','rt','★ '+(m.vote_average||0).toFixed(1).replace('.',',')+' / 10 sur TMDB ('+(m.vote_count||0).toLocaleString('fr-FR')+' votes)'));
+    var vn=notesFor(title);
+    if(vn&&vn.avg)c.appendChild(el('small','rt','Viewers : ★ '+vn.avg.toFixed(2).replace('.',',')+' / 5'));
+    c.appendChild(el('p','',m.overview||'Pas de synopsis disponible en français.'));
+    var ac=el('div','idact'),b1=el('button','soft','Voir la fiche');b1.type='button';b1.onclick=function(){openFilm(title)};
+    var lb=el('a','','Letterboxd');lb.href='https://letterboxd.com/tmdb/'+m.id+'/';lb.target='_blank';lb.rel='noopener';
+    ac.appendChild(b1);ac.appendChild(lb);c.appendChild(ac);
+    return c;
+  }
+  function renderIdees(){
+    if(IDEE.built){return}
+    IDEE.built=true;
+    var gb=$('idgenres');
+    IDEE_GENRES.forEach(function(g){
+      var b=el('button','idchip',g[1]);b.type='button';b.setAttribute('aria-pressed',IDEE.g[g[0]]?'true':'false');
+      b.onclick=function(){IDEE.g[g[0]]=!IDEE.g[g[0]];b.setAttribute('aria-pressed',IDEE.g[g[0]]?'true':'false');ideeSave()};
+      gb.appendChild(b);
+    });
+    var cy=new Date().getFullYear();
+    var P=[['Toutes','',''],['Avant 1980','','1979'],['Années 80','1980','1989'],['Années 90','1990','1999'],['Années 2000','2000','2009'],['Années 2010','2010','2019'],['Depuis 2020','2020','']];
+    var pb=$('idperiods');
+    function syncPeriods(){
+      [].forEach.call(pb.children,function(b,i){b.setAttribute('aria-pressed',(P[i][1]===IDEE.from&&P[i][2]===IDEE.to)?'true':'false')});
+    }
+    P.forEach(function(x){
+      var b=el('button','idchip',x[0]);b.type='button';
+      b.onclick=function(){IDEE.from=x[1];IDEE.to=x[2];$('idfrom').value=IDEE.from;$('idto').value=IDEE.to;ideeSave();syncPeriods()};
+      pb.appendChild(b);
+    });
+    $('idfrom').value=IDEE.from;$('idto').value=IDEE.to;$('idfrom').max=$('idto').max=cy+1;
+    function yr(v){v=String(v||'').trim();return /^\d{4}$/.test(v)?v:''}
+    $('idfrom').oninput=function(){IDEE.from=yr(this.value);ideeSave();syncPeriods()};
+    $('idto').oninput=function(){IDEE.to=yr(this.value);ideeSave();syncPeriods()};
+    $('idmin').value=IDEE.min;$('idmin').onchange=function(){IDEE.min=this.value;ideeSave()};
+    $('idall').checked=IDEE.all;$('idall').onchange=function(){IDEE.all=this.checked;ideeSave()};
+    $('idseen').checked=IDEE.seen;$('idseen').onchange=function(){IDEE.seen=this.checked;ideeSave()};
+    $('idgo').onclick=ideeDraw;
+    syncPeriods();
+  }
   /* ---- carte « Thème du site » du Tableau de bord : thème choisi ou programmé par périodes ---- */
   /* grouped : thèmes rangés par catégorie (Général / Saga) */
   function themeOptions(sel,withNone,grouped){
@@ -5233,7 +5411,7 @@ body.themed .vlink:hover,body.themed .vrow:hover .vt{color:var(--dk-ring);text-d
     }
   }
   /* fondu + flou sur la page, et petit éclat sur la barre */
-  var TABS=['accueil','prochain','historique','letterboxd','saga','rubis','admin','roue'];
+  var TABS=['accueil','prochain','historique','letterboxd','saga','idees','rubis','admin','roue'];
   function cascade(id){
     var g=$(id);if(!g)return;
     casc.t=Date.now();
@@ -5268,7 +5446,7 @@ body.themed .vlink:hover,body.themed .vrow:hover .vt{color:var(--dk-ring);text-d
     if(b.style.getPropertyValue('--top')!==top+'px')b.style.setProperty('--top',top+'px');
   }
   function setTab(t){
-    t=(t==='historique'||t==='letterboxd'||t==='rubis'||t==='prochain'||t==='roue'||t==='admin'||(t==='saga'&&sagaOn()))?t:'accueil';
+    t=(t==='historique'||t==='letterboxd'||t==='rubis'||t==='prochain'||t==='idees'||t==='roue'||t==='admin'||(t==='saga'&&sagaOn()))?t:'accueil';
     if((t==='roue'||t==='admin')&&!isAdmin)t='accueil';
     var tabChanged=curTab!==null&&curTab!==t,tabDir=(tabChanged&&TABS.indexOf(t)<TABS.indexOf(curTab))?-1:1;curTab=t;
     document.body.classList.toggle('tab-home',t==='accueil');
@@ -5279,6 +5457,7 @@ body.themed .vlink:hover,body.themed .vrow:hover .vt{color:var(--dk-ring);text-d
     document.body.classList.toggle('tab-admin',t==='admin');
     document.body.classList.toggle('tab-roue',t==='roue');
     document.body.classList.toggle('tab-saga',t==='saga');
+    document.body.classList.toggle('tab-idees',t==='idees');
     navLinks.forEach(function(a){
       var on=a.getAttribute('href')==='#'+t;
       a.classList.toggle('on',on);
@@ -5290,6 +5469,7 @@ body.themed .vlink:hover,body.themed .vrow:hover .vt{color:var(--dk-ring);text-d
     if(t==='prochain'){nAnimKey='';nextSig='';renderNext()}
     if(t==='letterboxd')renderLB();
     if(t==='saga')renderSaga();
+    if(t==='idees')renderIdees();
     applyLook();
     movePill(true);fitTop();scheduleFit();
     if(window.radSync)window.radSync();
@@ -5315,6 +5495,7 @@ body.themed .vlink:hover,body.themed .vrow:hover .vt{color:var(--dk-ring);text-d
       letterboxd:S+'<circle cx="6.3" cy="12" r="3.6"/><circle cx="12" cy="12" r="3.6"/><circle cx="17.7" cy="12" r="3.6"/></svg>',
       saga:S+'<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 12.5 9 5 9-5"/><path d="m3 17 9 5 9-5"/></svg>',
       rubis:S+'<path d="M6 4h12l3.5 5L12 20.5 2.5 9z"/><path d="M2.5 9h19M9.5 4 8 9l4 11.5L16 9l-1.5-5"/></svg>',
+      idees:S+'<rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1"/><circle cx="15" cy="9" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="9" cy="15" r="1"/><circle cx="15" cy="15" r="1"/></svg>',
       _adm:S+'<rect x="5" y="11" width="14" height="9.5" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/><path d="M12 15v2"/></svg>',
       admin:S+'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>',
       roue:S+'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="1.8"/><path d="M12 3.5v6.7M12 13.8v6.7M3.5 12h6.7M13.8 12h6.7"/></svg>'
