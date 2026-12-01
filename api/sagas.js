@@ -1,5 +1,5 @@
 /* Fonction Vercel : stocke les sagas vues (nom de la saga + ses films, ajoutés à la main depuis l'onglet Historique) dans Supabase.
-   GET  /api/sagas  → { sagas: [{ id, name, films: [{ film }] }], saved: <timestamp> }  (lecture publique)
+   GET  /api/sagas  → { sagas: [{ id, name, films: [{ film, orig? }] }], saved: <timestamp> }  (lecture publique)
    POST /api/sagas  → remplace les sagas (header x-secret = CINE_ADMIN_SECRET)
    Utilise la même table que l'historique (cine_data), ligne id = 'sagas' : aucune nouvelle table à créer.
    Variables d'environnement : SUPABASE_URL, SUPABASE_SERVICE_KEY, CINE_ADMIN_SECRET (déjà configurées).
@@ -36,7 +36,12 @@ function cleanSagas(list) {
       films: (Array.isArray(g.films) ? g.films : [])
         .filter((f) => f && typeof f.film === 'string' && f.film.trim())
         .slice(0, 100)
-        .map((f) => ({ film: f.film.trim().slice(0, 80) })),
+        .map((f) => {
+          const o = { film: f.film.trim().slice(0, 80) };
+          const og = typeof f.orig === 'string' ? f.orig.trim().slice(0, 80) : '';
+          if (og && og !== o.film) o.orig = og;   /* titre original : sert à retrouver les notes Letterboxd */
+          return o;
+        }),
     }));
 }
 
