@@ -3758,19 +3758,30 @@ body.themed .vlink:hover,body.themed .vrow:hover .vt{color:var(--dk-ring);text-d
     /* Cinédimanche : « num;film;slug » (ou « film;slug » sans numéro). Sagas : « film;slug;nom de la saga ».
        Le slug Letterboxd vient des notes déjà récupérées (vide s'il n'est pas encore connu : le script cherchera alors tout seul).
        Titre original si connu : Letterboxd le retrouve mieux. */
-    function slugOf(t,alt){var n=(window.CINE_NOTES&&(notesFor(t)||(alt&&notesFor(alt))))||null;return n&&typeof n.slug==='string'&&/^[A-Za-z0-9_.-]+$/.test(n.slug)?n.slug:''}
+    function okSlug(n){return n&&typeof n.slug==='string'&&/^[A-Za-z0-9_.-]+$/.test(n.slug)?n.slug:''}
+    function slugOf(){
+      /* tous les titres sous lesquels le film peut être noté : ceux donnés, + titre affiché / original de la saga qui le contient */
+      var c=[],N=window.CINE_NOTES||{};
+      [].slice.call(arguments).forEach(function(t){if(t)c.push(t)});
+      c.slice().forEach(function(t){var k=lk(t);sagas.forEach(function(g){g.films.forEach(function(f){if(lk(f.film)===k||(f.orig&&lk(f.orig)===k)){c.push(f.film);if(f.orig)c.push(f.orig)}})});
+        var al=SAGA_ALIAS[t];if(al&&al.orig)c.push(al.orig)});
+      for(var i=0;i<c.length;i++){var sg=okSlug(notesGet(N,c[i]));if(sg)return sg}
+      return '';
+    }
     var lines=hist.slice().sort(function(a,b){return (a.num||0)-(b.num||0)}).map(function(x){
       var sg=slugOf(x.film),base=x.num?x.num+';'+x.film:x.film;
       return sg?base+';'+sg:base;
-    }),seen={};
+    }),seen={},miss=[];
     sagas.forEach(function(g){g.films.forEach(function(f){
       var ti=String(f.orig||f.film).replace(/;/g,','),k=normTxt(ti)+'|'+normTxt(g.name);
       if(!ti.trim()||seen[k])return;seen[k]=1;
-      lines.push(ti+';'+slugOf(ti,f.film)+';'+g.name.replace(/;/g,','));
+      var sgs=slugOf(ti,f.film,f.orig);if(!sgs)miss.push(ti);
+      lines.push(ti+';'+sgs+';'+g.name.replace(/;/g,','));
     })});
     var t=lines.join('\n')+'\n';
     var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/plain;charset=utf-8'}));a.download='films.txt';
     document.body.appendChild(a);a.click();a.remove();
+    if(miss.length)setTimeout(function(){alert('Export terminé. Slug Letterboxd inconnu pour '+miss.length+' film'+(miss.length>1?'s':'')+' de saga (colonne laissée vide, à remplir à la main dans films.txt) :\n\n'+miss.slice(0,20).join('\n')+(miss.length>20?'\n…':''))},200);
   };
   /* ---- import / sauvegarde manuelle de l'historique ---- */
   function impNote(t,bad){var n=$('himpnote');n.textContent=t||'';n.style.color=bad?'#fca5a5':'var(--muted)'}
@@ -3996,7 +4007,9 @@ body.themed .vlink:hover,body.themed .vrow:hover .vt{color:var(--dk-ring);text-d
       if(!r.ok)return;
       var j=await r.json();
       if(!j||!j.notes||typeof j.notes!=='object'||Array.isArray(j.notes))return;
-      window.CINE_NOTES=Object.assign({},window.CINE_NOTES||{},j.notes);
+      var loc=window.CINE_NOTES||{},mg=Object.assign({},loc);
+      Object.keys(j.notes).forEach(function(k){var sv=j.notes[k],lo=loc[k];if(lo&&lo.slug&&sv&&!sv.slug)return;mg[k]=sv});
+      window.CINE_NOTES=mg;
       histSig='';renderHistory();
       if(curTab==='saga'){SAGA.key='';renderSaga()}
     }catch(e){}
