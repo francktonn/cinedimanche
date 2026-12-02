@@ -663,6 +663,21 @@ body:not(.admin) nav a[href="#admin"],body:not(.admin) .hcard .hedit,body:not(.a
 #overlay::-webkit-scrollbar-button,.botscroll::-webkit-scrollbar-button,#notelist::-webkit-scrollbar-button,#noterevs::-webkit-scrollbar-button,.notecols::-webkit-scrollbar-button,.filmbox::-webkit-scrollbar-button,#names::-webkit-scrollbar-button{display:none;width:0;height:0}
 #overlay::-webkit-scrollbar-corner,.botscroll::-webkit-scrollbar-corner,#notelist::-webkit-scrollbar-corner,#noterevs::-webkit-scrollbar-corner,.notecols::-webkit-scrollbar-corner,.filmbox::-webkit-scrollbar-corner,#names::-webkit-scrollbar-corner{background:transparent}
 @supports not selector(::-webkit-scrollbar){#overlay,.botscroll,#notelist,#noterevs,.notecols,.filmbox,#names{scrollbar-width:thin;scrollbar-color:var(--violet) transparent}}
+/* ===== RUBIS : bouton + pop-up quasi plein écran (bouton masqué dans elmatte0.fr) ===== */
+#rubis{flex-direction:column;align-items:center;gap:28px}
+#rubisbtn{padding:14px 30px;font-size:16px;font-weight:800;color:#0b0a10;background:linear-gradient(135deg,var(--a1),var(--a2));border:0;border-radius:999px;cursor:pointer;box-shadow:0 10px 30px color-mix(in srgb,var(--a1) 35%,transparent);transition:transform .2s}
+#rubisbtn:hover{transform:translateY(-2px)}
+html.dans-elmatte0 #rubisbtn{display:none!important}
+#rubisdlg{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;padding:max(10px,2vh) max(10px,1.5vw);background:rgba(7,6,12,.82);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+#rubisdlg.on{display:flex;animation:pzin .22s ease-out}
+.rubisbox{position:relative;width:100%;height:100%;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:0 30px 100px rgba(0,0,0,.7);overflow:hidden}
+.rubishead{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.rubishead h3{margin:0;font-size:20px;font-weight:900;letter-spacing:-.02em}
+.rubishead button{width:40px;height:40px;padding:0;border-radius:50%;font-size:18px;line-height:1;color:#fff;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);cursor:pointer}
+.rubishead button:hover{background:rgba(255,255,255,.24)}
+.rubisbody{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:18px}
+html:has(#rubisdlg.on){overflow:hidden}
+@media(prefers-reduced-motion:reduce){#rubisdlg.on{animation:none}}
 /* ===== pop-up ouvert : la page principale ne défile plus ===== */
 html:has(#overlay.on,#botdlg.on,#notedlg.on,#filmdlg.on,#admdlg.on){overflow:hidden}
 .filmbox,#notelist,#noterevs,.notecols,#names{overscroll-behavior:contain}
@@ -1734,7 +1749,12 @@ body.themed .vlink:hover,body.themed .vrow:hover .vt{color:var(--dk-ring);text-d
 
 <section id="rubis">
   <p>Choisir un film,<br>c’est&nbsp;gratuit&nbsp;!</p>
+  <button type="button" id="rubisbtn" aria-haspopup="dialog">Ouvrir RUBIS</button>
 </section>
+<div id="rubisdlg" role="dialog" aria-modal="true" aria-labelledby="rubistitle"><div class="rubisbox">
+  <div class="rubishead"><h3 id="rubistitle">RUBIS</h3><button type="button" id="rubisclose" aria-label="Fermer">✕</button></div>
+  <div class="rubisbody" id="rubisbody"></div>
+</div></div>
 
 <section id="saga" aria-label="Présentation de la saga">
   <h2 id="sagatitle"></h2>
@@ -6201,6 +6221,18 @@ body.themed .vlink:hover,body.themed .vrow:hover .vt{color:var(--dk-ring);text-d
   if(q){$('channel').value=q;connect()}
   render();
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(draw);
+})();
+</script>
+<script>
+(function(){
+  var d=document.getElementById('rubisdlg'),b=document.getElementById('rubisbtn');
+  if(!d||!b)return;
+  function open(){d.classList.add('on');document.getElementById('rubisclose').focus()}
+  function close(){d.classList.remove('on');b.focus()}
+  b.addEventListener('click',open);
+  document.getElementById('rubisclose').addEventListener('click',close);
+  d.addEventListener('click',function(e){if(e.target===d)close()});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&d.classList.contains('on')){e.stopImmediatePropagation();close()}},true);
 })();
 </script>
 </body>
