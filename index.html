@@ -727,6 +727,24 @@ html:has(#rubisdlg.on,#rubispw.on){overflow:hidden}
 .sfmsg{min-height:18px;margin:0;font-size:13px;letter-spacing:.08em;text-align:center;color:#fde68a}
 @media(max-width:560px){.sfcard{border-width:2px;border-radius:12px}.sfarr{width:30px;height:30px;font-size:14px}.sfvs{-webkit-text-stroke:1px #facc15;text-shadow:2px 2px 0 #7c3aed,0 0 20px rgba(250,204,21,.6)}}
 @media(prefers-reduced-motion:reduce){.sf::before,.sfvs,.sfcard.pick.swap{animation:none}}
+/* page d'explication des touches */
+#sfhelp{display:none}
+#sfhelp.on{display:flex}
+.hkgrid{width:100%;max-width:760px;display:grid;grid-template-columns:repeat(2,1fr);gap:clamp(10px,2vw,18px)}
+.hk{display:flex;align-items:center;gap:clamp(10px,2vw,16px);padding:clamp(10px,2vw,16px);background:rgba(0,0,0,.38);border:2px solid rgba(255,255,255,.22);border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.hk.wide{grid-column:1/-1}
+.hkkeys{flex:none;display:flex;gap:8px}
+.hkc{min-width:clamp(44px,8vw,60px);height:clamp(44px,8vw,60px);padding:0 10px;display:flex;align-items:center;justify-content:center;font-size:clamp(20px,3.4vw,28px);font-weight:900;color:#1e0b3d;background:linear-gradient(180deg,#fff,#e9d5ff);border-radius:12px;box-shadow:0 5px 0 #7c3aed,0 8px 16px rgba(0,0,0,.4)}
+.hkc.m{font-size:clamp(13px,2vw,16px);text-align:center;line-height:1.1;flex-direction:column;gap:2px;min-width:clamp(70px,12vw,92px)}
+.hkc.m span{font-size:clamp(18px,3vw,24px)}
+.hk p{margin:0;min-width:0;text-align:left;font-size:clamp(14px,2.2vw,19px);font-weight:800;letter-spacing:.02em}
+.hk p small{display:block;margin-top:2px;font-size:clamp(11px,1.6vw,13px);font-weight:600;color:rgba(255,255,255,.7)}
+.hktouch{display:none}
+@media(pointer:coarse){.hkdesk{display:none}.hktouch{display:flex}}
+@media(max-width:560px){.hkgrid{grid-template-columns:1fr}}
+.hkbtns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.sfghost{padding:12px 24px;font-size:clamp(13px,2vw,16px);font-weight:800;letter-spacing:.06em;color:#fff;background:rgba(0,0,0,.45);border:2px solid rgba(255,255,255,.45);border-radius:999px;cursor:pointer}
+.sfghost:hover{background:rgba(255,255,255,.18)}
 /* jeu RUBIS */
 .sfcard img{display:block;width:auto;height:94%;max-width:92%;object-fit:contain;margin-bottom:2%;filter:drop-shadow(0 8px 14px rgba(0,0,0,.5))}
 .sfsoon{position:absolute;top:10px;left:50%;transform:translateX(-50%);padding:3px 12px;border-radius:999px;font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#1e0b3d;background:#fde68a;white-space:nowrap}
@@ -1869,9 +1887,21 @@ body.themed .vlink:hover,body.themed .vrow:hover .vt{color:var(--dk-ring);text-d
       <button type="button" class="sfgo" id="sfgo">Valider</button>
       <p class="sfmsg" id="sfmsg" aria-live="polite"></p>
     </div>
+    <div class="sf" id="sfhelp">
+      <h4 class="sftitle">Comment jouer</h4>
+      <p class="sfname" id="sfhelpname"></p>
+      <div class="hkgrid">
+        <div class="hk hkdesk"><span class="hkkeys"><span class="hkc">Q</span><span class="hkc">D</span></span><p>Se déplacer<small>Q : gauche · D : droite</small></p></div>
+        <div class="hk hkdesk"><span class="hkkeys"><span class="hkc m"><span>🖱️</span>clic gauche</span></span><p>Coup de poing</p></div>
+        <div class="hk hkdesk wide"><span class="hkkeys"><span class="hkc m"><span>🖱️</span>clic droit</span></span><p>Coup de pied</p></div>
+        <div class="hk hktouch"><span class="hkkeys"><span class="hkc">◀</span><span class="hkc">▶</span></span><p>Se déplacer<small>Boutons en bas à gauche</small></p></div>
+        <div class="hk hktouch"><span class="hkkeys"><span class="hkc">👊</span><span class="hkc">🦶</span></span><p>Poing · Pied<small>Boutons en bas à droite</small></p></div>
+      </div>
+      <div class="hkbtns"><button type="button" class="sfghost" id="sfhelpback">← Retour</button><button type="button" class="sfgo" id="sfstart">Lancer le combat</button></div>
+    </div>
     <div id="sfgame">
       <canvas id="sfcanvas" tabindex="0" aria-label="Zone de jeu"></canvas>
-      <div class="sfhud"><div><b id="sfhudname"></b><small>Q / D : se déplacer · clic gauche : poing · clic droit : pied</small></div><button type="button" class="sfback" id="sfback">← Retour</button></div>
+      <div class="sfhud"><div><b id="sfhudname"></b></div><button type="button" class="sfback" id="sfback">← Retour</button></div>
       <div class="sftouch"><div><button type="button" id="tl" aria-label="Gauche">◀</button><button type="button" id="tr" aria-label="Droite">▶</button></div><div><button type="button" id="tp" aria-label="Poing">👊</button><button type="button" id="tk" aria-label="Pied">🦶</button></div></div>
     </div>
   </div>
@@ -6433,7 +6463,7 @@ body.themed .vlink:hover,body.themed .vrow:hover .vt{color:var(--dk-ring);text-d
       '<path d="M32 58h56l8 58H80l-4 76H64l-4-52-4 52H44l-4-76H24z"/>'+
       '<path d="M24 62l-14 50 12 4 18-44zM96 62l14 50-12 4-18-44z" opacity=".8"/></g></svg>';
   }
-  var cur=0,playing=false,dots=$('sfdots');
+  var cur=0,playing=false,helping=false,dots=$('sfdots');
   $('sfenemy').insertAdjacentHTML('beforeend',fig(ENEMY));
   $('sfenemyname').textContent=ENEMY.name;
   CHARS.forEach(function(){dots.appendChild(document.createElement('i'))});
@@ -6446,7 +6476,7 @@ body.themed .vlink:hover,body.themed .vrow:hover .vt{color:var(--dk-ring);text-d
     [].forEach.call(dots.children,function(d,k){d.classList.toggle('on',k===cur)});
     if(dir){card.style.setProperty('--sx',(dir>0?'24px':'-24px'));card.classList.remove('swap');void card.offsetWidth;card.classList.add('swap')}
   }
-  function go(d){if(playing)return;cur=(cur+d+CHARS.length)%CHARS.length;render(d)}
+  function go(d){if(playing||helping)return;cur=(cur+d+CHARS.length)%CHARS.length;render(d)}
 
   /* ---------- jeu ---------- */
   var cv=$('sfcanvas'),ctx=cv.getContext('2d'),imgs=null,bg=null,raf=0,last=0,VW=0,VH=720,sc=1;
@@ -6508,10 +6538,16 @@ body.themed .vlink:hover,body.themed .vrow:hover .vt{color:var(--dk-ring);text-d
     if(P)P.x=Math.max(90,Math.min(VW-90,P.x));
     buildBg();
   }
+  function showHelp(){
+    var c=CHARS[cur];if(!c.spr)return;
+    helping=true;$('sf').style.display='none';$('sfhelp').classList.add('on');
+    $('sfhelpname').textContent=c.name;$('sfstart').focus({preventScroll:true});
+  }
+  function hideHelp(){helping=false;$('sfhelp').classList.remove('on')}
   function startGame(){
     var c=CHARS[cur];if(!c.spr)return;
     loadImgs(c,function(){
-      playing=true;
+      hideHelp();playing=true;
       $('sf').style.display='none';$('sfgame').classList.add('on');
       $('sfhudname').textContent=c.name;
       P=null;resize();
@@ -6522,7 +6558,7 @@ body.themed .vlink:hover,body.themed .vrow:hover .vt{color:var(--dk-ring);text-d
     });
   }
   function stopGame(){
-    playing=false;cancelAnimationFrame(raf);
+    playing=false;hideHelp();cancelAnimationFrame(raf);
     $('sfgame').classList.remove('on');$('sf').style.display='';
     keys={};held={l:false,r:false};
   }
@@ -6591,14 +6627,17 @@ body.themed .vlink:hover,body.themed .vrow:hover .vt{color:var(--dk-ring);text-d
   hold('tl',function(v){held.l=v});hold('tr',function(v){held.r=v});
   hold('tp',function(v){if(v)attack('poing')});hold('tk',function(v){if(v)attack('pied')});
   $('sfback').addEventListener('click',stopGame);
+  $('sfhelpback').addEventListener('click',stopGame);
+  $('sfstart').addEventListener('click',startGame);
 
   /* ---------- sélection ---------- */
-  function validate(){if(CHARS[cur].spr)startGame()}
+  function validate(){if(CHARS[cur].spr)showHelp()}
   $('sfprev').addEventListener('click',function(){go(-1)});
   $('sfnext').addEventListener('click',function(){go(1)});
   $('sfgo').addEventListener('click',validate);
   document.addEventListener('keydown',function(e){
     if(!$('rubisdlg').classList.contains('on')||playing)return;
+    if(helping){if(e.key==='Enter'&&document.activeElement.tagName!=='BUTTON'){e.preventDefault();startGame()}return}
     if(e.key==='ArrowLeft'){e.preventDefault();go(-1)}
     else if(e.key==='ArrowRight'){e.preventDefault();go(1)}
     else if(e.key==='Enter'&&document.activeElement.tagName!=='BUTTON'){e.preventDefault();validate()}
