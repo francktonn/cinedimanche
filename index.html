@@ -676,7 +676,23 @@ html.dans-elmatte0 #rubisbtn{display:none!important}
 .rubishead button{width:40px;height:40px;padding:0;border-radius:50%;font-size:18px;line-height:1;color:#fff;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);cursor:pointer}
 .rubishead button:hover{background:rgba(255,255,255,.24)}
 .rubisbody{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:18px}
-html:has(#rubisdlg.on){overflow:hidden}
+html:has(#rubisdlg.on,#rubispw.on){overflow:hidden}
+/* mot de passe RUBIS : 4 carrés */
+#rubispw{position:fixed;inset:0;z-index:61;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(7,6,12,.85);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+#rubispw.on{display:flex;animation:pzin .22s ease-out}
+.pwbox{position:relative;width:min(360px,100%);padding:28px 22px 24px;text-align:center;background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:0 30px 100px rgba(0,0,0,.7)}
+.pwbox h3{margin:0 0 6px;font-size:20px;font-weight:900;letter-spacing:-.02em}
+.pwbox p{margin:0 0 20px;font-size:13px;color:var(--muted)}
+.pwbox .pwx{position:absolute;top:10px;right:10px;width:36px;height:36px;padding:0;border-radius:50%;font-size:16px;line-height:1;color:#fff;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);cursor:pointer}
+.pwsq{display:flex;justify-content:center;gap:12px}
+.pwsq input{width:56px;height:64px;padding:0;text-align:center;font:800 28px/1 var(--font);text-transform:uppercase;color:var(--text);background:var(--surface2);border:2px solid var(--line);border-radius:12px;outline:none;caret-color:var(--a1);transition:border-color .15s,box-shadow .15s}
+.pwsq input:focus{border-color:var(--a1);box-shadow:0 0 0 3px color-mix(in srgb,var(--a1) 30%,transparent)}
+.pwsq.bad input{border-color:#ef4444;animation:pwshake .35s}
+.pwsq.ok input{border-color:#22c55e}
+@keyframes pwshake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.pwmsg{min-height:18px;margin:14px 0 0;font-size:13px;color:#f87171}
+@media(prefers-reduced-motion:reduce){#rubispw.on,.pwsq.bad input{animation:none}}
+
 @media(prefers-reduced-motion:reduce){#rubisdlg.on{animation:none}}
 /* ===== pop-up ouvert : la page principale ne défile plus ===== */
 html:has(#overlay.on,#botdlg.on,#notedlg.on,#filmdlg.on,#admdlg.on){overflow:hidden}
@@ -1751,6 +1767,17 @@ body.themed .vlink:hover,body.themed .vrow:hover .vt{color:var(--dk-ring);text-d
   <p>Choisir un film,<br>c’est&nbsp;gratuit&nbsp;!</p>
   <button type="button" id="rubisbtn" aria-haspopup="dialog">Ouvrir RUBIS</button>
 </section>
+<div id="rubispw" role="dialog" aria-modal="true" aria-labelledby="pwtitle"><div class="pwbox">
+  <button type="button" class="pwx" id="pwclose" aria-label="Fermer">✕</button>
+  <h3 id="pwtitle">Mot de passe</h3><p>Une lettre par carré</p>
+  <div class="pwsq" id="pwsq">
+    <input type="text" maxlength="1" inputmode="text" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" aria-label="Lettre 1">
+    <input type="text" maxlength="1" inputmode="text" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" aria-label="Lettre 2">
+    <input type="text" maxlength="1" inputmode="text" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" aria-label="Lettre 3">
+    <input type="text" maxlength="1" inputmode="text" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" aria-label="Lettre 4">
+  </div>
+  <div class="pwmsg" id="pwmsg" aria-live="polite"></div>
+</div></div>
 <div id="rubisdlg" role="dialog" aria-modal="true" aria-labelledby="rubistitle"><div class="rubisbox">
   <div class="rubishead"><h3 id="rubistitle">RUBIS</h3><button type="button" id="rubisclose" aria-label="Fermer">✕</button></div>
   <div class="rubisbody" id="rubisbody"></div>
@@ -6225,14 +6252,56 @@ body.themed .vlink:hover,body.themed .vrow:hover .vt{color:var(--dk-ring);text-d
 </script>
 <script>
 (function(){
-  var d=document.getElementById('rubisdlg'),b=document.getElementById('rubisbtn');
-  if(!d||!b)return;
-  function open(){d.classList.add('on');document.getElementById('rubisclose').focus()}
-  function close(){d.classList.remove('on');b.focus()}
-  b.addEventListener('click',open);
-  document.getElementById('rubisclose').addEventListener('click',close);
-  d.addEventListener('click',function(e){if(e.target===d)close()});
-  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&d.classList.contains('on')){e.stopImmediatePropagation();close()}},true);
+  var d=document.getElementById('rubisdlg'),b=document.getElementById('rubisbtn'),
+      pw=document.getElementById('rubispw'),row=document.getElementById('pwsq'),msg=document.getElementById('pwmsg');
+  if(!d||!b||!pw)return;
+  var CODE='KHAL',ins=[].slice.call(row.querySelectorAll('input'));
+  function openMain(){d.classList.add('on');document.getElementById('rubisclose').focus()}
+  function closeMain(){d.classList.remove('on');b.focus()}
+  function reset(){ins.forEach(function(i){i.value=''});row.classList.remove('bad','ok');msg.textContent=''}
+  function openPw(){reset();pw.classList.add('on');ins[0].focus()}
+  function closePw(){pw.classList.remove('on');b.focus()}
+  function check(){
+    var v=ins.map(function(i){return i.value}).join('').toUpperCase();
+    if(v.length<4)return;
+    if(v===CODE){
+      row.classList.add('ok');
+      setTimeout(function(){pw.classList.remove('on');openMain()},250);
+    }else{
+      row.classList.remove('bad');void row.offsetWidth;row.classList.add('bad');msg.textContent='Mot de passe incorrect.';
+      setTimeout(function(){reset();ins[0].focus()},600);
+    }
+  }
+  ins.forEach(function(inp,k){
+    inp.addEventListener('input',function(){
+      inp.value=inp.value.replace(/[^A-Za-zÀ-ÿ0-9]/g,'').slice(-1).toUpperCase();
+      row.classList.remove('bad');msg.textContent='';
+      if(inp.value&&k<3)ins[k+1].focus();
+      check();
+    });
+    inp.addEventListener('keydown',function(e){
+      if(e.key==='Backspace'&&!inp.value&&k>0){ins[k-1].value='';ins[k-1].focus();e.preventDefault()}
+      else if(e.key==='ArrowLeft'&&k>0){ins[k-1].focus();e.preventDefault()}
+      else if(e.key==='ArrowRight'&&k<3){ins[k+1].focus();e.preventDefault()}
+    });
+    inp.addEventListener('focus',function(){inp.select()});
+    inp.addEventListener('paste',function(e){
+      var t=((e.clipboardData||window.clipboardData).getData('text')||'').replace(/[^A-Za-zÀ-ÿ0-9]/g,'').toUpperCase().slice(0,4);
+      if(!t)return;e.preventDefault();
+      t.split('').forEach(function(c,n){ins[n].value=c});
+      ins[Math.min(t.length,3)].focus();check();
+    });
+  });
+  b.addEventListener('click',openPw);
+  document.getElementById('pwclose').addEventListener('click',closePw);
+  pw.addEventListener('click',function(e){if(e.target===pw)closePw()});
+  document.getElementById('rubisclose').addEventListener('click',closeMain);
+  d.addEventListener('click',function(e){if(e.target===d)closeMain()});
+  document.addEventListener('keydown',function(e){
+    if(e.key!=='Escape')return;
+    if(pw.classList.contains('on')){e.stopImmediatePropagation();closePw()}
+    else if(d.classList.contains('on')){e.stopImmediatePropagation();closeMain()}
+  },true);
 })();
 </script>
 </body>
