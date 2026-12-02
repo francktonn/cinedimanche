@@ -677,6 +677,49 @@ html.dans-elmatte0 #rubisbtn{display:none!important}
 .rubishead button:hover{background:rgba(255,255,255,.24)}
 .rubisbody{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:18px}
 html:has(#rubisdlg.on,#rubispw.on){overflow:hidden}
+/* ===== RUBIS : sélection de personnage façon jeu de combat ===== */
+.rubisbody.sfbody{padding:0;overflow:hidden}
+.sf{position:relative;width:100%;height:100%;min-height:360px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(10px,2.5vh,26px);padding:clamp(10px,2.5vh,24px) clamp(8px,2vw,28px);color:#fff;overflow:hidden;
+  background:radial-gradient(ellipse 80% 60% at 50% 45%,#7c3aed 0,#4c1d95 45%,#1e0b3d 100%)}
+.sf::before{content:"";position:absolute;inset:-50%;pointer-events:none;opacity:.35;
+  background:repeating-conic-gradient(from 0deg at 50% 50%,rgba(255,255,255,.14) 0 6deg,transparent 6deg 18deg);animation:sfspin 60s linear infinite}
+.sf::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 45%,rgba(10,2,25,.7) 100%)}
+@keyframes sfspin{to{transform:rotate(360deg)}}
+.sf>*{position:relative;z-index:1}
+.sftitle{margin:0;font-size:clamp(14px,2.4vw,22px);font-weight:900;letter-spacing:.35em;text-transform:uppercase;text-shadow:0 2px 12px rgba(0,0,0,.6)}
+.sfarena{width:100%;max-width:1100px;flex:1 1 auto;min-height:0;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:clamp(4px,2vw,28px)}
+.sfside{min-width:0;height:100%;max-height:560px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,1.6vh,16px)}
+.sfside.right{flex-direction:column}
+.sfrow{width:100%;flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;gap:clamp(2px,1vw,12px)}
+.sfcard{position:relative;flex:1 1 auto;min-width:0;max-width:300px;height:100%;max-height:480px;aspect-ratio:3/4;display:flex;align-items:flex-end;justify-content:center;overflow:hidden;border-radius:16px;
+  background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.03));border:3px solid rgba(255,255,255,.35);box-shadow:0 18px 50px rgba(0,0,0,.55),inset 0 0 40px rgba(0,0,0,.35)}
+.sfcard svg{width:78%;height:92%;display:block;filter:drop-shadow(0 8px 14px rgba(0,0,0,.5))}
+.sfcard.pick{border-color:#facc15;box-shadow:0 18px 50px rgba(0,0,0,.55),0 0 0 3px rgba(250,204,21,.35),0 0 38px rgba(250,204,21,.45)}
+.sfcard.pick.swap{animation:sfswap .28s ease-out}
+@keyframes sfswap{from{opacity:.2;transform:translateX(var(--sx,20px)) scale(.96)}to{opacity:1;transform:none}}
+.sfcard.locked{border-color:#ef4444;box-shadow:0 18px 50px rgba(0,0,0,.55),0 0 34px rgba(239,68,68,.4)}
+.sfcard.locked svg{filter:brightness(.18) contrast(1.2) drop-shadow(0 0 12px rgba(239,68,68,.55))}
+.sflock{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;background:rgba(0,0,0,.6);border:2px solid #ef4444}
+.sfname{margin:0;max-width:100%;padding:.15em .7em;font-size:clamp(18px,3.6vw,34px);font-weight:900;letter-spacing:.06em;text-transform:uppercase;text-align:center;overflow-wrap:anywhere;
+  background:linear-gradient(90deg,transparent,rgba(0,0,0,.55) 15%,rgba(0,0,0,.55) 85%,transparent);text-shadow:0 2px 10px rgba(0,0,0,.7)}
+.sfside.left .sfname{color:#fca5a5}
+.sfside.right .sfname{color:#fde68a}
+.sfsub{margin:-6px 0 0;font-size:clamp(10px,1.6vw,13px);letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.7);text-align:center}
+.sfarr{flex:none;width:clamp(32px,6vw,52px);height:clamp(32px,6vw,52px);padding:0;display:flex;align-items:center;justify-content:center;font-size:clamp(18px,3vw,28px);line-height:1;color:#fff;background:rgba(0,0,0,.45);border:2px solid rgba(255,255,255,.5);border-radius:50%;cursor:pointer;transition:transform .15s,background .15s}
+.sfarr:hover{background:rgba(250,204,21,.9);color:#1e0b3d;transform:scale(1.1)}
+.sfarr:focus-visible{outline:3px solid #facc15;outline-offset:2px}
+.sfvs{margin:0;font-size:clamp(54px,14vw,150px);font-weight:900;font-style:italic;letter-spacing:-.04em;line-height:1;color:#fff;
+  text-shadow:0 0 0 #000,4px 4px 0 #7c3aed,8px 8px 0 #1e0b3d,0 0 40px rgba(250,204,21,.6);-webkit-text-stroke:2px #facc15;animation:sfpulse 1.6s ease-in-out infinite}
+@keyframes sfpulse{50%{transform:scale(1.07)}}
+.sfdots{display:flex;gap:8px;justify-content:center}
+.sfdots i{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.3)}
+.sfdots i.on{background:#facc15;box-shadow:0 0 10px #facc15}
+.sfgo{flex:none;padding:12px 34px;font-size:clamp(15px,2.2vw,20px);font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:#1e0b3d;background:linear-gradient(180deg,#fde047,#f59e0b);border:0;border-radius:999px;cursor:pointer;box-shadow:0 8px 26px rgba(245,158,11,.45);transition:transform .15s}
+.sfgo:hover{transform:translateY(-2px)}
+.sfgo[disabled]{opacity:.75;cursor:default;transform:none}
+.sfmsg{min-height:18px;margin:0;font-size:13px;letter-spacing:.08em;text-align:center;color:#fde68a}
+@media(max-width:560px){.sfcard{border-width:2px;border-radius:12px}.sfarr{width:30px;height:30px;font-size:14px}.sfvs{-webkit-text-stroke:1px #facc15;text-shadow:2px 2px 0 #7c3aed,0 0 20px rgba(250,204,21,.6)}}
+@media(prefers-reduced-motion:reduce){.sf::before,.sfvs,.sfcard.pick.swap{animation:none}}
 /* mot de passe RUBIS : 4 carrés */
 #rubispw{position:fixed;inset:0;z-index:61;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(7,6,12,.85);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 #rubispw.on{display:flex;animation:pzin .22s ease-out}
@@ -1780,7 +1823,30 @@ body.themed .vlink:hover,body.themed .vrow:hover .vt{color:var(--dk-ring);text-d
 </div></div>
 <div id="rubisdlg" role="dialog" aria-modal="true" aria-labelledby="rubistitle"><div class="rubisbox">
   <div class="rubishead"><h3 id="rubistitle">RUBIS</h3><button type="button" id="rubisclose" aria-label="Fermer">✕</button></div>
-  <div class="rubisbody" id="rubisbody"></div>
+  <div class="rubisbody sfbody" id="rubisbody">
+    <div class="sf" id="sf">
+      <h4 class="sftitle">Choisis ton combattant</h4>
+      <div class="sfarena">
+        <div class="sfside left">
+          <div class="sfrow"><div class="sfcard locked" id="sfenemy"><span class="sflock" aria-hidden="true">🔒</span></div></div>
+          <p class="sfname" id="sfenemyname">Khal</p>
+          <p class="sfsub">Adversaire verrouillé</p>
+        </div>
+        <p class="sfvs" aria-label="contre">VS</p>
+        <div class="sfside right">
+          <div class="sfrow">
+            <button type="button" class="sfarr" id="sfprev" aria-label="Personnage précédent">◀</button>
+            <div class="sfcard pick" id="sfpick" aria-live="polite"></div>
+            <button type="button" class="sfarr" id="sfnext" aria-label="Personnage suivant">▶</button>
+          </div>
+          <p class="sfname" id="sfpickname"></p>
+          <div class="sfdots" id="sfdots"></div>
+        </div>
+      </div>
+      <button type="button" class="sfgo" id="sfgo">Valider</button>
+      <p class="sfmsg" id="sfmsg" aria-live="polite"></p>
+    </div>
+  </div>
 </div></div>
 
 <section id="saga" aria-label="Présentation de la saga">
@@ -6302,6 +6368,63 @@ body.themed .vlink:hover,body.themed .vrow:hover .vt{color:var(--dk-ring);text-d
     if(pw.classList.contains('on')){e.stopImmediatePropagation();closePw()}
     else if(d.classList.contains('on')){e.stopImmediatePropagation();closeMain()}
   },true);
+})();
+</script>
+<script>
+/* RUBIS : sélection de personnage. Pour changer les combattants, modifie CHARS (nom + couleur) ; Khal est fixe. */
+(function(){
+  var CHARS=[
+    {name:'Combattant 1',color:'#38bdf8'},
+    {name:'Combattant 2',color:'#f472b6'},
+    {name:'Combattant 3',color:'#4ade80'}
+  ];
+  var ENEMY={name:'Khal',color:'#ef4444'};
+  var $=function(i){return document.getElementById(i)};
+  if(!$('sf'))return;
+  function fig(c){ /* silhouette provisoire, en attendant les vrais sprites */
+    return '<svg viewBox="0 0 120 200" aria-hidden="true"><g fill="'+c+'">'+
+      '<circle cx="60" cy="28" r="20"/>'+
+      '<path d="M32 58h56l8 58H80l-4 76H64l-4-52-4 52H44l-4-76H24z"/>'+
+      '<path d="M24 62l-14 50 12 4 18-44zM96 62l14 50-12 4-18-44z" opacity=".8"/></g></svg>';
+  }
+  var cur=0,chosen=false,dots=$('sfdots');
+  $('sfenemy').insertAdjacentHTML('beforeend',fig(ENEMY.color));
+  $('sfenemyname').textContent=ENEMY.name;
+  CHARS.forEach(function(){dots.appendChild(document.createElement('i'))});
+  function render(dir){
+    var c=CHARS[cur],card=$('sfpick');
+    card.innerHTML=fig(c.color);
+    $('sfpickname').textContent=c.name;
+    [].forEach.call(dots.children,function(d,k){d.classList.toggle('on',k===cur)});
+    if(dir){card.style.setProperty('--sx',(dir>0?'24px':'-24px'));card.classList.remove('swap');void card.offsetWidth;card.classList.add('swap')}
+  }
+  function go(d){
+    if(chosen)return;
+    cur=(cur+d+CHARS.length)%CHARS.length;render(d);
+  }
+  function validate(){
+    if(chosen)return;chosen=true;
+    $('sfgo').disabled=true;$('sfgo').textContent='Prêt !';
+    $('sfmsg').textContent=CHARS[cur].name+' VS '+ENEMY.name+' — le combat arrive bientôt…';
+    $('sfprev').disabled=$('sfnext').disabled=true;
+  }
+  function reset(){chosen=false;$('sfgo').disabled=false;$('sfgo').textContent='Valider';$('sfmsg').textContent='';$('sfprev').disabled=$('sfnext').disabled=false}
+  $('sfprev').addEventListener('click',function(){go(-1)});
+  $('sfnext').addEventListener('click',function(){go(1)});
+  $('sfgo').addEventListener('click',validate);
+  document.addEventListener('keydown',function(e){
+    if(!$('rubisdlg').classList.contains('on'))return;
+    if(e.key==='ArrowLeft'){e.preventDefault();go(-1)}
+    else if(e.key==='ArrowRight'){e.preventDefault();go(1)}
+    else if(e.key==='Enter'&&document.activeElement.tagName!=='BUTTON'){e.preventDefault();validate()}
+  });
+  /* balayage tactile sur la carte */
+  var tx=null;
+  $('sfpick').addEventListener('touchstart',function(e){tx=e.touches[0].clientX},{passive:true});
+  $('sfpick').addEventListener('touchend',function(e){if(tx===null)return;var dx=e.changedTouches[0].clientX-tx;tx=null;if(Math.abs(dx)>40)go(dx<0?1:-1)},{passive:true});
+  /* à chaque ouverture du pop-up, on repart de zéro */
+  new MutationObserver(function(){if($('rubisdlg').classList.contains('on'))reset()}).observe($('rubisdlg'),{attributes:true,attributeFilter:['class']});
+  render(0);
 })();
 </script>
 </body>
