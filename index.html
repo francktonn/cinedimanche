@@ -81,6 +81,13 @@ body:not(.tab-lb) #letterboxd{display:none}
 .lbcard b{font-size:18px;font-weight:800;max-width:100%;overflow-wrap:anywhere}
 .lbcard small{font-size:12px;color:var(--muted);max-width:100%;overflow-wrap:anywhere}
 .lbcard:hover small{color:#00e054}
+.lbadd{margin:0 0 16px}
+.lbadd b{font-size:17px;font-weight:800}
+.lbadd p{margin:6px 0 12px;font-size:14px;color:var(--muted)}
+.lbadd #lbaddok{margin:0;color:var(--text)}
+.lbaddrow{display:flex;gap:10px;flex-wrap:wrap}
+.lbaddrow input{flex:1 1 220px;min-width:0}
+.lbadd .lbaddmsg{margin:8px 0 0;min-height:18px;font-size:13px;color:#f87171}
 /* hero */
 .hero{text-align:center;padding:64px 16px 18px}
 .chip{display:inline-block;padding:7px 16px;border-radius:999px;background:color-mix(in srgb,var(--a1) 15%,transparent);color:var(--a1);font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
@@ -2078,6 +2085,11 @@ html:root{scroll-padding-top:72px}
 <section id="letterboxd">
   <h2>Letterboxd</h2>
   <p class="sub"><span id="lbcount">0</span> viewers · clique sur une carte pour ouvrir son profil Letterboxd</p>
+  <div class="panel lbadd" id="lbadd">
+    <b>Ajoute ton Letterboxd</b><p>Entre ton pseudo Twitch (pour ta photo de profil) et ton pseudo Letterboxd : ta carte apparaît dans la liste.</p>
+    <div class="lbaddrow"><input type="text" id="lbaddtw" maxlength="40" placeholder="Pseudo Twitch" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Pseudo Twitch"><input type="text" id="lbaddinp" maxlength="60" placeholder="Pseudo Letterboxd" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Pseudo Letterboxd"><button type="button" class="pri" id="lbaddgo">Ajouter</button></div>
+    <p class="lbaddmsg" id="lbaddmsg" aria-live="polite"></p>
+  </div>
   <div class="dkframe"><div class="lbgrid dkscroll" id="lblist"></div></div>
 </section>
 
@@ -4799,7 +4811,7 @@ html:root{scroll-padding-top:72px}
     document.querySelectorAll('.spane').forEach(function(s){s.classList.toggle('on',s.id===t.dataset.p)});
   }});
   /* onglet Letterboxd : cartes des viewers (pseudo Twitch, pseudo Letterboxd, lien) */
-  var LB=[["akasinj", "Akashii_", "https://letterboxd.com/Akashii_"], ["anoniymous_", "Anoniymous", "https://letterboxd.com/Anoniymous"], ["bahnkai__", "baptistemkh", "https://letterboxd.com/baptistemkh"], ["bleatch___", "Bleatch", "https://letterboxd.com/Bleatch"], ["cathelonie", "cathelonie", "https://letterboxd.com/cathelonie"], ["citronello75", "hocinemrh", "https://letterboxd.com/hocinemrh"], ["dryzzz_", "Dryzou", "https://letterboxd.com/Dryzou"], ["el_matte0", "El_matte0", "https://letterboxd.com/El_matte0"], ["elm_abdel", "Abdel0", "https://letterboxd.com/Abdel0"], ["elm_jeageer", "JeageerSama", "https://letterboxd.com/JeageerSama"], ["enzo_ml_", "Enzo_ml_", "https://letterboxd.com/Enzo_ml_"], ["ficellecmoi", "LaFicelleCmoi", "https://letterboxd.com/LaFicelleCmoi"], ["grimpeakstv", "Grimpeaks", "https://letterboxd.com/Grimpeaks"], ["kurisui1", "Kurisuu1", "https://letterboxd.com/Kurisuu1"], ["lblns7", "lblns07", "https://letterboxd.com/lblns07"], ["lucasledoge", "LucasLeDoge", "https://letterboxd.com/LucasLeDoge"], ["mielox121", "ent_dns", "https://letterboxd.com/ent_dns"], ["neiko_jojo", "Neik0", "https://letterboxd.com/Neik0"], ["occxlt", "OccxLT", "https://letterboxd.com/OccxLT"], ["ozan_937", "Ozan937", "https://letterboxd.com/Ozan937"], ["slash609", "SLSH", "https://letterboxd.com/SLSH"], ["steeven93k", "Steeven93", "https://letterboxd.com/Steeven93"]];
+  var LB=[["akasinj", "Akashii_", "https://letterboxd.com/Akashii_"], ["anoniymous_", "Anoniymous", "https://letterboxd.com/Anoniymous"], ["bahnkai__", "baptistemkh", "https://letterboxd.com/baptistemkh"], ["bleatch___", "Bleatch", "https://letterboxd.com/Bleatch"], ["cathelonie", "cathelonie", "https://letterboxd.com/cathelonie"], ["citronello75", "hocinemrh", "https://letterboxd.com/hocinemrh"], ["dryzzz_", "Dryzou", "https://letterboxd.com/Dryzou"], ["el_matte0", "El_matte0", "https://letterboxd.com/El_matte0"], ["elm_abdel", "Abdel0", "https://letterboxd.com/Abdel0"], ["elm_jeageer", "JeageerSama", "https://letterboxd.com/JeageerSama"], ["enzo_ml_", "Enzo_ml_", "https://letterboxd.com/Enzo_ml_"], ["ficellecmoi", "LaFicelleCmoi", "https://letterboxd.com/LaFicelleCmoi"], ["kurisui1", "Kurisuu1", "https://letterboxd.com/Kurisuu1"], ["lblns7", "lblns07", "https://letterboxd.com/lblns07"], ["lucasledoge", "LucasLeDoge", "https://letterboxd.com/LucasLeDoge"], ["mielox121", "ent_dns", "https://letterboxd.com/ent_dns"], ["neiko_jojo", "Neik0", "https://letterboxd.com/Neik0"], ["occxlt", "OccxLT", "https://letterboxd.com/OccxLT"], ["ozan_937", "Ozan937", "https://letterboxd.com/Ozan937"], ["slash609", "SLSH", "https://letterboxd.com/SLSH"], ["steeven93k", "Steeven93", "https://letterboxd.com/Steeven93"]];
   function lbShow(login,url){
     var pic=lbPics[login];if(!pic||!url)return Promise.resolve(false);
     return new Promise(function(ok){
@@ -4836,10 +4848,11 @@ html:root{scroll-padding-top:72px}
       await lbShow(l,'https://unavatar.io/twitch/'+encodeURIComponent(l)+'?fallback=false');
     }));
   }
-  var lbPics={};
+  var lbPics={},lbDirty=false;
   function renderLB(){
     var box=document.getElementById('lblist');
-    if(box.childNodes.length)return;
+    if(box.childNodes.length&&!lbDirty)return;
+    lbDirty=false;box.textContent='';lbPics={};
     document.getElementById('lbcount').textContent=LB.length;
     LB.forEach(function(r,i){
       var a=document.createElement('a');a.style.setProperty('--i',Math.min(i,24));
@@ -4855,6 +4868,51 @@ html:root{scroll-padding-top:72px}
     });
     lbLoadPics();
   }
+
+  /* ajout de son Letterboxd : pseudo Twitch (pour la photo) + pseudo Letterboxd, envoyés à /api/lbviewers (GET : liste, POST : ajout) */
+  var LBOK=/^[A-Za-z0-9_]{2,15}$/,TWOK=/^[a-z0-9_]{1,25}$/;
+  function lbHas(l){return LB.filter(function(r){return r[0].toLowerCase()===l})[0]}
+  async function lbFetch(){
+    try{
+      var r=await fetch('/api/lbviewers',{cache:'no-store'});if(!r.ok)return;
+      var a=await r.json(),n=0;
+      (Array.isArray(a)?a:[]).forEach(function(x){
+        var l=String((x&&x[0])||'').toLowerCase(),p=String((x&&x[1])||'');
+        if(!TWOK.test(l)||!LBOK.test(p)||lbHas(l))return;
+        LB.push([l,p,'https://letterboxd.com/'+p]);n++;
+      });
+      if(n){lbDirty=true;if(document.body.classList.contains('tab-lb'))renderLB()}
+    }catch(e){}
+  }
+  /* une seule utilisation par personne : une fois ajouté, le formulaire est verrouillé sur cet appareil */
+  var LBMINE=null;try{LBMINE=JSON.parse(localStorage.getItem('cine_lbmine')||'null')}catch(e){}
+  if(LBMINE&&!(LBMINE.lb&&LBOK.test(LBMINE.lb)))LBMINE=null;
+  function lbLock(){
+    if(!LBMINE)return;
+    $('lbaddtw').disabled=$('lbaddinp').disabled=$('lbaddgo').disabled=true;
+    var m=$('lbaddmsg');m.style.color='';m.textContent='Tu as déjà ajouté ton Letterboxd (@'+LBMINE.lb+') : une seule fois par personne.';
+  }
+  $('lbaddgo').onclick=async function(){
+    var b=this,m=$('lbaddmsg'),
+        tw=($('lbaddtw').value||'').trim().replace(/^@/,'').replace(/^https?:\/\/(www\.)?twitch\.tv\//i,'').replace(/\/.*$/,'').toLowerCase(),
+        v=($('lbaddinp').value||'').trim().replace(/^@/,'').replace(/^https?:\/\/(www\.)?letterboxd\.com\//i,'').replace(/\/.*$/,'');
+    m.style.color='#f87171';
+    if(!TWOK.test(tw)){m.textContent='Pseudo Twitch invalide.';return}
+    if(!LBOK.test(v)){m.textContent='Pseudo Letterboxd invalide : 2 à 15 caractères (lettres, chiffres, _).';return}
+    if(LBMINE){lbLock();return}
+    var ex=lbHas(tw);if(ex){m.textContent='Tu es déjà dans la liste : @'+ex[1];return}
+    var dup=LB.filter(function(r){return r[1].toLowerCase()===v.toLowerCase()})[0];if(dup){m.textContent='Ce compte Letterboxd est déjà dans la liste.';return}
+    m.style.color='';m.textContent='Ajout…';b.disabled=true;
+    try{
+      var r=await fetch('/api/lbviewers',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({twitch:tw,letterboxd:v})});
+      var j=await r.json().catch(function(){return {}});
+      if(!r.ok)throw new Error(j.error||('Erreur '+r.status));
+      $('lbaddtw').value=$('lbaddinp').value='';m.textContent='Ajouté !';await lbFetch();
+      LBMINE={tw:tw,lb:v};try{localStorage.setItem('cine_lbmine',JSON.stringify(LBMINE))}catch(e){}lbLock();
+    }catch(err){m.style.color='#f87171';m.textContent=err.message}
+    b.disabled=false;
+  };
+  lbFetch();lbLock();
     function normTxt(t){return String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
   function histMatch(h,q){
     var nq=normTxt(q).trim();
