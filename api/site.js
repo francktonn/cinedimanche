@@ -1,6 +1,7 @@
 /* Fonction Vercel : thème du site choisi par l'admin (vu par tous les visiteurs).
-   GET  /api/site → { theme: '' | 'auto' | 'noel' | …, plan: [{ theme, from, to }], sagaPage, saved }   (lecture publique)
-   POST /api/site → { theme, plan }                                                         (header x-secret = CINE_ADMIN_SECRET)
+   GET  /api/site → { theme: '' | 'auto' | 'noel' | …, plan: [{ theme, from, to }], sagaPage, cat, saved }   (lecture publique)
+   POST /api/site → { theme, plan, sagaPage, cat }                                               (header x-secret = CINE_ADMIN_SECRET)
+   cat : films écartés du Catalogue (page Idées de films) → { seen, wb, saga } (vrai par défaut).
    '' = aucun thème, 'auto' = programmé : le thème de la période (plan) qui contient la date du jour,
    sinon l'identifiant d'un thème de themes.js (forcé).
    Même table que l'historique (cine_data), ligne id = 'site'. Variables : SUPABASE_URL, SUPABASE_SERVICE_KEY, CINE_ADMIN_SECRET.
@@ -45,7 +46,10 @@ module.exports = async function handler(req, res) {
         .slice(0, 30)
         .map((p) => ({ theme: String(p.theme), from: String(p.from), to: String(p.to) }));
       /* sagaPage : afficher l'onglet « Saga » quand le thème du site est une saga (vrai par défaut) */
-      const data = { theme, plan, sagaPage: b.sagaPage !== false, saved: Date.now() };
+      /* cat : le Catalogue écarte les films déjà vus, du groupe Warner Bros. et des sagas (chaque règle désactivable) */
+      const c = b.cat && typeof b.cat === 'object' ? b.cat : {};
+      const cat = { seen: c.seen !== false, wb: c.wb !== false, saga: c.saga !== false };
+      const data = { theme, plan, sagaPage: b.sagaPage !== false, cat, saved: Date.now() };
       const r = await fetch(url + '/rest/v1/cine_data?on_conflict=id', {
         method: 'POST',
         headers: headers(key, { Prefer: 'resolution=merge-duplicates,return=minimal' }),

@@ -2,8 +2,9 @@
    GET /api/tmdb?path=/search/movie&query=...&language=fr-FR   (lecture publique, seuls les chemins ci-dessous sont autorisés)
    Variable d'environnement Vercel : TMDB_KEY (clé API v3 ou jeton de lecture v4)
 */
-/* search/keyword et discover/movie : bandeau « Idées de films » de la roue (films d'un thème) ; collection : page « Saga » */
-const ALLOWED = /^\/(search\/movie|search\/keyword|discover\/movie|collection\/\d{1,9}|movie\/\d{1,9}|movie\/\d{1,9}\/images)$/;
+/* search/keyword et discover/movie : bandeau « Idées de films » de la roue (films d'un thème) ; collection : page « Saga » ;
+   search/person : filtre « Réalisateur ou acteur » du Catalogue (page Idées de films) */
+const ALLOWED = /^\/(search\/movie|search\/keyword|search\/person|discover\/movie|collection\/\d{1,9}|movie\/\d{1,9}|movie\/\d{1,9}\/images)$/;
 
 module.exports = async function handler(req, res) {
   if (req.method !== 'GET') {
