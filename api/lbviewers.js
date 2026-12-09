@@ -1,10 +1,16 @@
 // api/lbviewers.js — liste des cartes Letterboxd des viewers (Vercel + Redis classique)
 // GET  -> [["pseudo_twitch","pseudoLetterboxd"], ...]
 // POST -> { twitch, letterboxd }  => { ok: true }
+// GET ?avatars=login1,login2 -> { login1: "https://static-cdn.jtvnw.net/…", … }  (photos de profil Twitch)
+//   Cherchées ici en une fois plutôt que par chaque visiteur (une requête decapi.me par viewer, limitée à 100/min) :
+//   Vercel garde la réponse 1 jour pour tout le monde. Pseudo Twitch inconnu : "" ; photo pas obtenue (decapi lent…) : absent.
+//   Les adresses trouvées sont gardées 7 jours dans Redis (decapi.me laisse parfois une requête sans réponse).
 // Variable d'environnement : REDIS_URL (ex. redis://default:motdepasse@hote:6379)
 const { createClient } = require('redis');
 
 const KEY = 'cine:lbviewers';
+const AVKEY = 'cine:twitchavatars';   // { login: "[adresse, date]" }
+const AVMAX = 7 * 864e5;
 const LBOK = /^[A-Za-z0-9_]{2,15}$/;
 const TWOK = /^[a-z0-9_]{1,25}$/;
 
@@ -17,7 +23,57 @@ async function db() {
   return client;
 }
 
+/* adresse de la photo ; "" si le compte Twitch n'existe pas ; null si decapi.me n'a pas répondu à temps */
+async function avatar(login) {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), 7000);
+  try {
+    const r = await fetch('https://decapi.me/twitch/avatar/' + encodeURIComponent(login), { signal: ctl.signal });
+    const t = (await r.text()).trim();
+    if (r.ok && /^https:\/\/static-cdn\.jtvnw\.net\/[^\s"'<>]+$/.test(t)) return t;
+    return r.ok && /^User not found/i.test(t) ? '' : null;
+  } catch (e) {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function avatars(list, res) {
+  const logins = [...new Set(String(list).toLowerCase().split(',').map((s) => s.trim()).filter((s) => TWOK.test(s)))].slice(0, 60);
+  const out = {};
+  let miss = 0;
+  /* adresses déjà trouvées (Redis) : on ne redemande à decapi.me que les nouvelles et celles de plus de 7 jours */
+  let r = null, old = {};
+  try {
+    if (process.env.REDIS_URL && logins.length) {
+      r = await db();
+      const vals = await r.hmGet(AVKEY, logins);
+      logins.forEach((l, k) => { try { const v = JSON.parse(vals[k]); if (Array.isArray(v)) old[l] = v; } catch (e) {} });
+    }
+  } catch (e) { r = null; }
+  const now = Date.now();
+  const ask = logins.filter((l) => !old[l] || now - old[l][1] > AVMAX);
+  /* toutes en même temps (decapi.me en accepte 100 par minute) : la réponse arrive en 7 s au plus */
+  const urls = await Promise.all(ask.map(avatar));
+  const keep = {};
+  ask.forEach((l, k) => { if (urls[k] !== null) keep[l] = JSON.stringify([urls[k], now]); });
+  if (r && Object.keys(keep).length) { try { await r.hSet(AVKEY, keep); } catch (e) {} }
+  logins.forEach((l) => {
+    const k = ask.indexOf(l);
+    if (k >= 0 && urls[k] !== null) out[l] = urls[k];
+    else if (old[l]) out[l] = old[l][0];   /* decapi.me muet : l'ancienne adresse reste bonne la plupart du temps */
+    else miss++;
+  });
+  /* réponse complète : gardée 1 jour ; s'il en manque (decapi.me saturé…), on réessaiera dans 10 minutes */
+  res.setHeader('Cache-Control', miss
+    ? 'public, max-age=300, s-maxage=600'
+    : 'public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800');
+  return res.status(200).json(out);
+}
+
 module.exports = async (req, res) => {
+  if (req.method === 'GET' && req.query && req.query.avatars) return avatars(req.query.avatars, res);
   res.setHeader('Cache-Control', 'no-store');
   if (!process.env.REDIS_URL) return res.status(500).json({ error: 'REDIS_URL manquante dans les variables d’environnement' });
   try {

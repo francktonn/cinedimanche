@@ -27,8 +27,18 @@ try{if(window.self!==window.top)document.documentElement.classList.add('dans-elm
 <meta name="twitter:title" content="Cinédimanche – un film choisi par le chat, chaque dimanche">
 <meta name="twitter:description" content="Tous les dimanches sur Twitch, on regarde un film ensemble, choisi par la communauté.">
 <meta name="twitter:image" content="https://cinedimanche.vercel.app/og.jpg">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="preload" href="/fonts/inter-v21-latin.woff2" as="font" type="font/woff2" crossorigin>
+<!-- police Inter (licence SIL OFL) hébergée avec le site plutôt que chez Google Fonts : pas d'attente de deux serveurs externes avant
+     d'afficher la page ; le navigateur ne télécharge que les alphabets présents (en pratique : latin, 47 Ko, gardé 1 an) -->
+<style>
+@font-face{font-family:'Inter';font-style:normal;font-weight:100 900;font-display:swap;src:url(/fonts/inter-v21-cyrillic-ext.woff2) format('woff2');unicode-range:U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F}
+@font-face{font-family:'Inter';font-style:normal;font-weight:100 900;font-display:swap;src:url(/fonts/inter-v21-cyrillic.woff2) format('woff2');unicode-range:U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116}
+@font-face{font-family:'Inter';font-style:normal;font-weight:100 900;font-display:swap;src:url(/fonts/inter-v21-greek-ext.woff2) format('woff2');unicode-range:U+1F00-1FFF}
+@font-face{font-family:'Inter';font-style:normal;font-weight:100 900;font-display:swap;src:url(/fonts/inter-v21-greek.woff2) format('woff2');unicode-range:U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF}
+@font-face{font-family:'Inter';font-style:normal;font-weight:100 900;font-display:swap;src:url(/fonts/inter-v21-vietnamese.woff2) format('woff2');unicode-range:U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB}
+@font-face{font-family:'Inter';font-style:normal;font-weight:100 900;font-display:swap;src:url(/fonts/inter-v21-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:'Inter';font-style:normal;font-weight:100 900;font-display:swap;src:url(/fonts/inter-v21-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+</style>
 <link rel="stylesheet" href="themes.css">
 <style>
 :root{--bg:#07060c;--surface:#12111a;--surface2:#181722;--line:#262433;--text:#f4f3f8;--muted:#8a8798;
@@ -262,16 +272,9 @@ body.big #spin{font-size:22px;padding:18px 40px}
 @media(prefers-reduced-motion:no-preference){#overlay.on .modal{animation:pop .5s cubic-bezier(.2,1.5,.4,1)}}
 @keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
 @media(max-width:560px){.av{width:72px;height:72px;font-size:28px}.slot.r1 .av{width:96px;height:96px;font-size:38px}.slot b{font-size:15px}}
-/* ===== arrière-plan vivant : le halo du haut dérive très lentement ===== */
-body::before{content:"";position:fixed;left:-12vw;right:-12vw;top:0;height:100vh;z-index:-1;pointer-events:none;will-change:transform;
+/* ===== arrière-plan : halo du haut, fixe (sa dérive sans fin obligeait le navigateur à redessiner la page en continu) ===== */
+body::before{content:"";position:fixed;left:-12vw;right:-12vw;top:0;height:100vh;z-index:-1;pointer-events:none;
   background:radial-gradient(ellipse 56% 40% at 50% 0%,color-mix(in srgb,var(--a1) 22%,transparent),transparent 70%)}
-@media (prefers-reduced-motion:no-preference){
-  body::before{animation:halodrift 42s ease-in-out infinite alternate}
-}
-@keyframes halodrift{
-  0%{transform:translate3d(-5vw,-1vh,0) scale(1)}
-  50%{transform:translate3d(3vw,2vh,0) scale(1.06)}
-  100%{transform:translate3d(6vw,-1vh,0) scale(1.02)}}
 /* ===== lueur « spotlight » qui suit le curseur sur les cartes (ordinateur) ===== */
 @media (hover:hover){
   .lbgrid .lbcard:hover{background:radial-gradient(circle 190px at var(--sx,50%) var(--sy,50%),color-mix(in srgb,var(--a1) 28%,transparent),transparent 70%),var(--surface2)}
@@ -289,7 +292,7 @@ body::before{content:"";position:fixed;left:-12vw;right:-12vw;top:0;height:100vh
 .tw{display:inline-block;white-space:nowrap}
 .tl{display:inline-block}
 @media (prefers-reduced-motion:no-preference){
-  .nfloat{animation:nfloat 6.5s ease-in-out infinite}
+  .nfloat{animation:nfloat 6.5s ease-in-out 3}   /* flotte 3 fois (20 s) puis se pose : une animation sans fin redessine la page en continu */
   .tl{animation:letterin .55s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(120ms + var(--i,0) * 38ms - var(--el,0ms))}
 }
 @keyframes nfloat{0%,100%{transform:translateY(0) rotate(-.5deg)}50%{transform:translateY(-10px) rotate(.5deg)}}
@@ -398,12 +401,12 @@ body:not(.tab-home) #accueil{display:none}
 .aseg{flex:1 1 0;min-width:0;height:26px;padding:0;border:0;border-radius:4px;background:none;display:flex;align-items:center;cursor:pointer}
 .aseg span{display:block;width:100%;height:4px;border-radius:2px;background:rgba(255,255,255,.14);overflow:hidden;transition:height .15s}
 .aseg:hover span{height:7px}
-.aseg i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--a1),var(--a2))}
+.aseg i{display:block;height:100%;width:100%;transform:scaleX(0);transform-origin:left;background:linear-gradient(90deg,var(--a1),var(--a2))}
 .aplay{flex:none;width:32px;height:32px;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);color:#fff}
 .aplay:hover{background:rgba(255,255,255,.16)}
 .aplay svg{width:14px;height:14px;fill:currentColor}
 .apara{margin:0;font-weight:700;letter-spacing:-.02em;line-height:1.28;font-size:clamp(18px,min(3.2vw,4.8vh),40px);text-wrap:balance}
-.apara .w{opacity:.14;display:inline-block;margin-right:.26em;will-change:opacity}
+.apara .w{opacity:.14;display:inline-block;margin-right:.26em}
 .apara .w.hl{color:color-mix(in srgb,var(--a2) 65%,#fff)}
 .abig{font-weight:900;letter-spacing:-.05em;line-height:.9;font-size:clamp(80px,min(20vw,26vh),240px);font-variant-numeric:tabular-nums}
 .alabel{font-size:clamp(14px,1.6vw,18px);color:var(--muted);font-weight:600}
@@ -525,7 +528,7 @@ body:not(.tab-next) #prochain{display:none}
 .hbhead b{color:var(--text);font-weight:800}
 .hbhead span{font-weight:600;letter-spacing:.04em;text-transform:none;font-variant-numeric:tabular-nums}
 .hbanner[hidden]{display:none}
-.hbtrack{display:flex;width:max-content;will-change:transform;animation:hmarq var(--dur,60s) linear infinite}
+.hbtrack{display:flex;width:max-content;will-change:transform;animation:hmarq var(--dur,60s) steps(var(--hbn,1800)) infinite}
 /* pause seulement quand la souris est sur un film (ou focus clavier sur un film), pas sur le reste de la bannière */
 .hbtrack:has(.hbitem:hover),.hbtrack:has(.hbitem:focus-visible){animation-play-state:paused}
 .hbgroup{display:flex;flex:none}
@@ -1058,6 +1061,8 @@ body.themed.tab-roue #evscene{opacity:.4}
 /* l'accueil a sa propre mise en scène : le décor reste discret derrière */
 body.themed.tab-home #evscene{opacity:.18}
 #evscene svg{width:100%;height:100%;display:block}
+/* hors de l'onglet de la roue, le décor est un fond très atténué : il reste fixe (ses animations SVG redessinaient tout l'écran 60 fois par seconde) */
+body:not(.tab-roue) #evscene *{animation:none!important}
 #evfx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1}
 body.big #evscene,body.themed.big.tab-roue #evscene{z-index:7;opacity:1}
 body.big #evfx{z-index:7}
@@ -1693,11 +1698,14 @@ body.themed .admthumb{border:2px solid var(--dk-ring);box-shadow:0 0 0 1px var(-
 body.themed :is(.rev,.nrate,.edres,#names li,.tpill:not(.open)){border-color:color-mix(in srgb,var(--dk-ring) 50%,var(--line))}
 body.themed :is(.rev,#names li){background:color-mix(in srgb,var(--dk-ring) 9%,var(--surface2))}
 body.themed .vlink:hover,body.themed .vrow:hover .vt{color:var(--dk-ring);text-decoration-color:var(--dk-ring)}
-/* Halloween et Horreur : le sang coule doucement */
+/* Halloween et Horreur : le sang coule doucement (la bande est étirée vers le bas plutôt qu'agrandie : même rendu,
+   mais sans recalcul de la mise en page à chaque image, qui coûtait cher avec une carte par viewer) */
 @media(prefers-reduced-motion:no-preference){
-  body:is([data-th="halloween"],[data-th="horreur"]) :is(.lbcard,.panel,.admsite,.dkframe,#viewerdlg .filmbox,#filmdlg .filmbox,#editdlg .filmbox,.botbox,#admdlg .notebox,.ixc)::before{animation:dkdrip 5s ease-in-out infinite alternate}
+  body:is([data-th="halloween"],[data-th="horreur"]) :is(.lbcard,.panel,.admsite,.dkframe,#viewerdlg .filmbox,#filmdlg .filmbox,#editdlg .filmbox,.botbox,#admdlg .notebox,.ixc)::before{transform-origin:50% 0;animation:dkdrip 5s ease-in-out 4 alternate}
+  /* pages visiteurs : 2 allers-retours à l'ouverture de l'onglet, puis la bande reste au repos ; en continu sur la roue (montrée en stream) */
+  body.tab-roue:is([data-th="halloween"],[data-th="horreur"]) :is(.panel,.dkframe)::before{animation-iteration-count:infinite}
 }
-@keyframes dkdrip{from{height:var(--dk-topH)}to{height:calc(var(--dk-topH) * 1.45)}}
+@keyframes dkdrip{from{transform:scaleY(1)}to{transform:scaleY(1.45)}}
 
 /* carte « Thème du site » du Tableau de bord */
 .admsite{margin:0 0 22px;padding:18px 20px;background:var(--surface);border:1px solid color-mix(in srgb,var(--a1) 30%,var(--line));border-radius:16px}
@@ -2680,15 +2688,58 @@ html:root{scroll-padding-top:72px}
   /* la clé TMDB est désormais sur le serveur (/api/tmdb) : ce marqueur indique seulement que TMDB est disponible */
   function tmdbKey(){return 'serveur'}
   function parseFilm(t){var m=t.match(/^(.*?)[\s(\[]*((?:19|20)\d\d)[)\]]?\s*$/);return m&&m[1].trim()?{q:m[1].trim(),y:m[2]}:{q:t.trim(),y:''}}
+  /* affiches trouvées sur TMDB, gardées 14 jours dans le navigateur : les visites suivantes ne refont pas une recherche par film */
+  var POSTC={},POSTC_MAX=14*864e5,posterQueue=[];
+  try{POSTC=JSON.parse(localStorage.getItem('cine_posters')||'{}')||{}}catch(e){POSTC={}}
+  function postcSave(){
+    clearTimeout(postcSave.t);
+    postcSave.t=setTimeout(function(){
+      var now=Date.now();Object.keys(POSTC).forEach(function(k){if(!POSTC[k]||now-POSTC[k][1]>POSTC_MAX)delete POSTC[k]});
+      try{localStorage.setItem('cine_posters',JSON.stringify(POSTC))}catch(e){}
+    },500);
+  }
+  /* plusieurs affiches arrivent l'une après l'autre : la page n'est reconstruite qu'une fois pour toutes celles du moment */
+  function posterArrived(){
+    if(posterArrived.t)return;
+    posterArrived.t=setTimeout(function(){posterArrived.t=0;render();if(curTab==='admin'){clearTimeout(admT);admT=setTimeout(renderAdminTab,150)}},120);
+  }
   function loadPoster(title){
     var k=tmdbKey();
     if(!title||!k||(title in posters)||pending[title])return;
-    pending[title]=1;
     var p=parseFilm(title),h={};
     var fo=filmOvr[title],fid=fo&&parseInt(fo.tmdb,10)||0;
+    var ck=(fid?'#'+fid+' ':'')+title,c=POSTC[ck];
+    if(c&&c[0]&&Date.now()-c[1]<POSTC_MAX){posters[title]=c[0];return}
+    function found(u){posters[title]=u;if(u){POSTC[ck]=[u,Date.now()];postcSave()}}
+    pending[title]=1;
+    posterQueue.push({title:title,p:p,fid:fid,found:found});
+    clearTimeout(posterQueue.t);posterQueue.t=setTimeout(posterFlush,0);
+  }
+  /* affiches demandées au serveur par paquets (une requête pour tous les films affichés au lieu d'une par film) ;
+     la liste est triée pour que les visiteurs posent la même question et profitent de la réponse gardée par Vercel.
+     Si le serveur ne répond pas pour un film, on refait la recherche film par film comme avant. */
+  function posterFlush(){
+    var all=posterQueue.splice(0).sort(function(a,b){return a.title<b.title?-1:a.title>b.title?1:0});
+    for(var i=0;i<all.length;i+=25)(function(part){
+      var q=part.map(function(it){return [it.fid?'':it.p.q,it.fid?'':it.p.y,it.fid||0]});
+      fetch('/api/tmdb?posters='+encodeURIComponent(JSON.stringify(q))).then(function(r){if(!r.ok)throw new Error('tmdb');return r.json()})
+        .then(function(j){return Array.isArray(j)&&j.length===part.length?j:part.map(function(){return null})})
+        .catch(function(){return part.map(function(){return null})})
+        .then(function(j){
+          var n=0;
+          part.forEach(function(it,k){
+            if(typeof j[k]==='string'){it.found(j[k]);delete pending[it.title];n++}
+            else posterOne(it);
+          });
+          if(n)posterArrived();
+        });
+    })(all.slice(i,i+25));
+  }
+  function posterOne(it){
+    var title=it.title,p=it.p,fid=it.fid,found=it.found;
     if(fid){
-      tmdbGet('/movie/'+fid).then(function(d){posters[title]=d.poster_path?'https://image.tmdb.org/t/p/w342'+d.poster_path:''})
-        .catch(function(){posters[title]=''}).then(function(){delete pending[title];render();if(curTab==='admin'){clearTimeout(admT);admT=setTimeout(renderAdminTab,150)}});
+      tmdbGet('/movie/'+fid).then(function(d){found(d.poster_path?'https://image.tmdb.org/t/p/w342'+d.poster_path:'')})
+        .catch(function(){posters[title]=''}).then(function(){delete pending[title];posterArrived()});
       return;
     }
     function search(withYear){
@@ -2697,8 +2748,8 @@ html:root{scroll-padding-top:72px}
         return (j.results||[]).filter(function(x){return x.poster_path})[0]||null});
     }
     search(true).then(function(r){return r||(p.y?search(false):null)}).then(function(r){
-      posters[title]=r?'https://image.tmdb.org/t/p/w342'+r.poster_path:'';
-    }).catch(function(){posters[title]=''}).then(function(){delete pending[title];render();if(curTab==='admin'){clearTimeout(admT);admT=setTimeout(renderAdminTab,150)}});
+      found(r?'https://image.tmdb.org/t/p/w342'+r.poster_path:'');
+    }).catch(function(){posters[title]=''}).then(function(){delete pending[title];posterArrived()});
   }
   /* ---- vote des films ---- */
   var poll=null,result=null,showAll=false,POLLSEC=wcfg.poll;
@@ -3356,6 +3407,8 @@ html:root{scroll-padding-top:72px}
         }
       }
     }catch(e){}
+    /* photo déjà trouvée par le serveur (gardée par Vercel et Redis) */
+    try{var sv=(await lbServerMap([l]))[l];if(sv&&await avCheck(sv))return sv}catch(e){}
     try{
       var r=await fetch('https://decapi.me/twitch/avatar/'+encodeURIComponent(l));
       var t=(await r.text()).trim();
@@ -3952,7 +4005,9 @@ html:root{scroll-padding-top:72px}
     if(wcfg.ideas)ideasLoad();
   }
   function ideasLoad(force){
-    if(!wcfg.ideas)return;
+    /* le bandeau n'est visible que sur l'onglet de la roue (réservé à l'admin) : rien n'est chargé ailleurs,
+       sinon chaque visiteur lançait ~45 requêtes TMDB pour rien. setTab('roue') le charge à l'ouverture. */
+    if(!wcfg.ideas||curTab!=='roue')return;
     var sp=ideasSpec(),key=JSON.stringify([sp.classic,sp.genre,sp.kw,sp.lang,wcfg.noWB,wcfg.noSaga,Object.keys(SEEN.names).length,hist.length]);
     $('idlabel').textContent='💡 '+sp.label;
     if(!force&&key===IDEAS.key)return;
@@ -3986,7 +4041,9 @@ html:root{scroll-padding-top:72px}
     /* deux copies de la liste : le défilement boucle sans saut */
     for(var c=0;c<2;c++)L.forEach(function(m){
       var d=el('div','idc');if(c)d.setAttribute('aria-hidden','true');
-      var im=el('img');im.alt='';im.loading='lazy';im.onerror=function(){this.replaceWith(el('div','idnop','🎬'))};im.src=m.poster;d.appendChild(im);
+      /* chargées tout de suite : le défilement amène les affiches à l'écran sans que le chargement différé du navigateur le voie toujours ;
+         ce bandeau n'est construit que sur l'onglet de la roue */
+      var im=el('img');im.alt='';im.onerror=function(){this.replaceWith(el('div','idnop','🎬'))};im.src=m.poster;d.appendChild(im);
       var tx=el('div','idt'),b=el('b','',m.title);if(m.year)b.appendChild(el('i','',m.year));tx.appendChild(b);
       tx.appendChild(el('span','idr','★ '+(m.vote?m.vote.toFixed(1).replace('.',','):'–')+' / 10 sur TMDB'));
       tx.appendChild(el('p','',m.overview));d.appendChild(tx);
@@ -4581,12 +4638,12 @@ html:root{scroll-padding-top:72px}
     var lid=lookId(),th=lid?THEMES[lid]:null,type=th&&th.fx&&FXN[th.fx]?th.fx:'';
     if(!type||document.hidden||window.matchMedia('(prefers-reduced-motion: reduce)').matches){fxStop();return}
     if(FX.raf&&FX.type===type)return;
-    FX.type=type;FX.P=[];FX.filled=false;
+    FX.type=type;FX.P=[];FX.filled=false;FX.last=0;
     if(!FX.cv){FX.cv=document.createElement('canvas');FX.cv.id='evfx';FX.cv.setAttribute('aria-hidden','true');document.body.appendChild(FX.cv);FX.cx=FX.cv.getContext('2d')}
     document.body.classList.add('hasfx');
     fxSize();if(!FX.raf)FX.raf=requestAnimationFrame(fxStep);
   }
-  function fxStop(){if(FX.raf)cancelAnimationFrame(FX.raf);FX.raf=0;FX.P=[];FX.type='';document.body.classList.remove('hasfx');if(FX.cv){FX.cv.remove();FX.cv=null;FX.cx=null}}
+  function fxStop(){if(FX.raf)cancelAnimationFrame(FX.raf);FX.raf=0;FX.last=0;FX.P=[];FX.type='';document.body.classList.remove('hasfx');if(FX.cv){FX.cv.remove();FX.cv=null;FX.cx=null}}
   function fxSize(){if(FX.cv){FX.cv.width=window.innerWidth;FX.cv.height=window.innerHeight}}
   window.addEventListener('resize',fxSize);
   document.addEventListener('visibilitychange',fxSync);
@@ -4615,9 +4672,21 @@ html:root{scroll-padding-top:72px}
       c.quadraticCurveTo(d*s*.25,s*.15,d*s*.12,s*.1);
     });
   }
+  /* cadence : le décor avance par pas fixes de 1/60 s, quelle que soit la fréquence de l'écran (avant : 2,4 fois plus vite
+     et plus coûteux sur un écran 144 Hz). Il est dessiné 60 fois par seconde sur l'onglet de la roue (vu en stream),
+     30 fois ailleurs : les pas sautés sont calculés sans être dessinés (FXNULL), le mouvement reste identique. */
+  var FXNULL=typeof Proxy==='function'?new Proxy({},{get:function(o,k){return k in o?o[k]:function(){}}}):null,FXSTEP=1000/60;
   function fxStep(now){
     FX.raf=0;if(!FX.cv)return;
-    var c=FX.cx,W=FX.cv.width,H=FX.cv.height,t=FX.type,T=now/1000;
+    var fps=(curTab==='roue'||!FXNULL)?60:30,last=FX.last||0;
+    if(last&&now-last<1000/fps-4){FX.raf=requestAnimationFrame(fxStep);return}
+    var n=last?Math.max(1,Math.min(4,Math.round((now-last)/FXSTEP))):1;FX.last=now;
+    if(!FXNULL)n=1;
+    for(var k=n-1;k>=0;k--)fxTick(k?FXNULL:FX.cx,(now-k*FXSTEP)/1000);
+    FX.raf=requestAnimationFrame(fxStep);
+  }
+  function fxTick(c,T){
+    var W=FX.cv.width,H=FX.cv.height,t=FX.type;
     c.clearRect(0,0,W,H);
     while(FX.P.length<(FXN[t]||0))FX.P.push(fxNew(t,W,H,!FX.filled));
     FX.filled=true;
@@ -4650,7 +4719,6 @@ html:root{scroll-padding-top:72px}
     });
     if(t==='rain'){c.globalAlpha=.05;c.fillStyle='#fff';for(var g=0;g<220;g++)c.fillRect(Math.random()*W,Math.random()*H,1,1)}
     c.globalAlpha=1;
-    FX.raf=requestAnimationFrame(fxStep);
   }
   evApply(true);
   seenSync();pullSite();
@@ -4821,32 +4889,81 @@ html:root{scroll-padding-top:72px}
       img.src=url;
     });
   }
-  async function lbLoadPics(){
-    var logins=LB.map(function(r){return r[0].toLowerCase()}),got={};
-    /* 1) API Twitch (si le token du bot est renseigné dans Réglages) */
-    try{
-      var tk=($('bottoken').value||'').trim().replace(/^oauth:/i,'');
-      if(tk){
-        var v=await fetch('https://id.twitch.tv/oauth2/validate',{headers:{Authorization:'OAuth '+tk}});
-        if(v.ok){
-          var cid=(await v.json()).client_id;
-          var q=logins.map(function(l){return 'login='+encodeURIComponent(l)}).join('&');
-          var u=await fetch('https://api.twitch.tv/helix/users?'+q,{headers:{Authorization:'Bearer '+tk,'Client-Id':cid}});
-          if(u.ok)((await u.json()).data||[]).forEach(function(d){got[d.login.toLowerCase()]=d.profile_image_url});
+  /* adresses des photos Twitch des cartes, gardées 7 jours dans le navigateur (sinon une requête decapi.me par viewer à chaque visite) */
+  var LBAV={},LBAV_MAX=7*864e5;
+  try{LBAV=JSON.parse(localStorage.getItem('cine_lbav')||'{}')||{}}catch(e){LBAV={}}
+  function lbavSave(){
+    clearTimeout(lbavSave.t);
+    lbavSave.t=setTimeout(function(){
+      var now=Date.now();Object.keys(LBAV).forEach(function(k){if(!LBAV[k]||now-LBAV[k][1]>LBAV_MAX)delete LBAV[k]});
+      try{localStorage.setItem('cine_lbav',JSON.stringify(LBAV))}catch(e){}
+    },500);
+  }
+  /* les cartes affichent la photo en 84 px : la version 150 × 150 de Twitch suffit (4 fois plus légère que 300 × 300) */
+  function lbSmall(u){return String(u||'').replace(/-profile_image-300x300\.(png|jpe?g)$/i,'-profile_image-150x150.$1')}
+  /* adresse de la photo d'un viewer : cherchée une seule fois par page (la liste est affichée deux fois au chargement),
+     puis gardée 7 jours. decapi.me accepte 100 requêtes par minute : au-delà, on tombait sur unavatar (images lourdes). */
+  var LBURL={},lbMaps={};
+  function lbKeep(l,u){LBAV[l]=[u,Date.now()];lbavSave()}
+  /* 1) le serveur (/api/lbviewers?avatars=…) : toutes les photos en une requête, gardée 1 jour par Vercel pour tous les visiteurs.
+     La liste est triée pour que tous les visiteurs posent exactement la même question (et profitent de la même réponse gardée). */
+  function lbServerMap(logins){
+    var q=logins.slice().sort().join(',');
+    if(!lbMaps['s'+q])lbMaps['s'+q]=fetch('/api/lbviewers?avatars='+encodeURIComponent(q)).then(function(r){return r.ok?r.json():{}}).catch(function(){return {}});
+    return lbMaps['s'+q];
+  }
+  /* 2) API Twitch (si le token du bot est renseigné dans Réglages) : une requête pour toute la liste */
+  function lbTwitchMap(logins){
+    var q=logins.join(',');
+    if(!lbMaps['t'+q])lbMaps['t'+q]=(async function(){
+      var got={};
+      try{
+        var tk=($('bottoken').value||'').trim().replace(/^oauth:/i,'');
+        if(tk){
+          var v=await fetch('https://id.twitch.tv/oauth2/validate',{headers:{Authorization:'OAuth '+tk}});
+          if(v.ok){
+            var cid=(await v.json()).client_id;
+            var q=logins.map(function(l){return 'login='+encodeURIComponent(l)}).join('&');
+            var u=await fetch('https://api.twitch.tv/helix/users?'+q,{headers:{Authorization:'Bearer '+tk,'Client-Id':cid}});
+            if(u.ok)((await u.json()).data||[]).forEach(function(d){got[d.login.toLowerCase()]=d.profile_image_url});
+          }
         }
-      }
-    }catch(e){}
-    await Promise.all(logins.map(async function(l){
-      if(got[l]&&await lbShow(l,got[l]))return;
-      /* 2) decapi.me : renvoie l’adresse de la vraie photo de profil Twitch */
+      }catch(e){}
+      return got;
+    })();
+    return lbMaps['t'+q];
+  }
+  function lbResolve(l,logins){
+    if(!LBURL[l])LBURL[l]=(async function(){
+      /* 0) adresse déjà connue (moins de 7 jours) */
+      var c=LBAV[l];
+      if(c&&c[0]===''&&Date.now()-c[1]<LBAV_MAX)return '';
+      if(c&&c[0]&&Date.now()-c[1]<LBAV_MAX&&await avCheck(c[0]))return c[0];
+      var sv=await lbServerMap(logins);
+      if(sv[l]===''){lbKeep(l,'');return ''}   /* pas de compte Twitch à ce nom (on garde l'initiale) : inutile de chercher ailleurs */
+      if(sv[l]){var s1=lbSmall(sv[l]);if(await avCheck(s1)||(s1!==sv[l]&&await avCheck(s1=sv[l]))){lbKeep(l,s1);return s1}}
+      var got=await lbTwitchMap(logins);
+      if(got[l]){var g=lbSmall(got[l]);if(await avCheck(g)||(g!==got[l]&&await avCheck(g=got[l]))){lbKeep(l,g);return g}}
+      /* 3) decapi.me : renvoie l’adresse de la vraie photo de profil Twitch */
       try{
         var r=await fetch('https://decapi.me/twitch/avatar/'+encodeURIComponent(l));
         var t=(await r.text()).trim();
-        if(/^https:\/\/static-cdn\.jtvnw\.net\//.test(t)&&await lbShow(l,t))return;
+        if(/^https:\/\/static-cdn\.jtvnw\.net\//.test(t)){
+          var sm=lbSmall(t);
+          if(await avCheck(sm)){lbKeep(l,sm);return sm}
+          if(sm!==t&&await avCheck(t)){lbKeep(l,t);return t}
+        }
       }catch(e){}
-      /* 3) dernier recours : unavatar */
-      await lbShow(l,'https://unavatar.io/twitch/'+encodeURIComponent(l)+'?fallback=false');
-    }));
+      /* 4) dernier recours : unavatar */
+      var f='https://unavatar.io/twitch/'+encodeURIComponent(l)+'?fallback=false';
+      if(await avCheck(f)){lbKeep(l,f);return f}
+      return '';
+    })();
+    return LBURL[l];
+  }
+  async function lbLoadPics(){
+    var logins=LB.map(function(r){return r[0].toLowerCase()});
+    await Promise.all(logins.map(async function(l){var u=await lbResolve(l,logins);if(u)await lbShow(l,u)}));
   }
   var lbPics={},lbDirty=false;
   function renderLB(){
@@ -4931,7 +5048,9 @@ html:root{scroll-padding-top:72px}
     var hd=el('div','hbhead'),hl=el('b','','Déjà vus'),hr=el('span','',items.length+' film'+(items.length>1?'s':''));
     hd.appendChild(hl);hd.appendChild(hr);bx.appendChild(hd);
     var reps=Math.max(1,Math.ceil(14/items.length)),tr=el('div','hbtrack');
-    tr.style.setProperty('--dur',Math.max(36,items.length*reps*4.5)+'s');
+    /* le bandeau avance lentement (environ 25 px par seconde) : 30 pas par seconde suffisent à l'œil et coûtent deux fois moins que 60 */
+    var dur=Math.max(36,items.length*reps*4.5);
+    tr.style.setProperty('--dur',dur+'s');tr.style.setProperty('--hbn',Math.round(dur*30));
     for(var c=0;c<2;c++){
       var g=el('div','hbgroup'+(c?' dup':''));
       if(c)g.setAttribute('aria-hidden','true');
@@ -4939,7 +5058,7 @@ html:root{scroll-padding-top:72px}
         var a=el('a','hbitem');a.setAttribute('data-film',h.film);a.href='https://letterboxd.com/search/films/'+encodeURIComponent(h.film)+'/';a.target='_blank';a.rel='noopener';
         a.title=h.film+(h.num?' (n°'+h.num+')':'');if(c)a.tabIndex=-1;
         var pa=el('span','poster'),src=posters[h.film];
-        if(src){var im=el('img');im.src=src;im.alt=c?'':'Affiche : '+h.film;im.loading='lazy';pa.appendChild(im)}
+        if(src){var im=el('img');im.alt=c?'':'Affiche : '+h.film;im.loading=curTab==='historique'?'eager':'lazy';im.src=src;pa.appendChild(im)}
         else pa.appendChild(el('span','noposter','🎬'));
         a.appendChild(pa);a.appendChild(el('strong','',h.film));
         var sm=el('small',''),nt0=window.CINE_NOTES&&window.CINE_NOTES[h.film];
@@ -4963,7 +5082,7 @@ html:root{scroll-padding-top:72px}
   var fileH=null,fileOK=false,fileTimer=0,fileWriting=false,fileAgain=false;
   function savedTs(){try{return parseInt(localStorage.getItem('cine_saved'),10)||0}catch(e){return 0}}
   function touch(){try{localStorage.setItem('cine_saved',String(Date.now()))}catch(e){}scheduleFile();schedulePush()}
-  /* ---- synchro entre appareils (API Vercel + Upstash Redis) ---- */
+  /* ---- synchro entre appareils (API Vercel + Supabase) ---- */
   var SYNC_URL='/api/historique',pushTimer=0;
   function syncSecret(){return ($('syncsecret').value||'').trim()}
   function syncSt(t,bad){var e=$('syncst');if(!e)return;e.textContent=t||'';e.style.color=bad?'#fca5a5':''}
@@ -5412,9 +5531,13 @@ html:root{scroll-padding-top:72px}
     im.onerror=function(){accCache[url]='x'};
     im.src=url;
   }
-  /* note moyenne Letterboxd : pas d’API publique, on lit la page du film via un proxy CORS (au mieux) */
+  /* note moyenne Letterboxd : pas d’API publique ; lue par le serveur (/api/letterboxd?tmdb=…, gardée 12 h par Vercel),
+     et en secours via un proxy CORS public */
   function loadLbRating(id){
     if(id in lbRate)return;
+    /* note déjà lue il y a moins de 12 h : gardée dans le navigateur (évite les proxys à chaque visite) */
+    var LK='cine_lbrate',mem={};try{mem=JSON.parse(localStorage.getItem(LK)||'{}')||{}}catch(e){}
+    var m0=mem[id];if(m0&&m0.v>0&&Date.now()-m0.t<432e5){lbRate[id]={state:'ok',v:m0.v};return}
     lbRate[id]={state:'loading'};
     var target='https://letterboxd.com/tmdb/'+id+'/';
     var proxies=['https://api.allorigins.win/raw?url=','https://corsproxy.io/?url='];
@@ -5429,7 +5552,13 @@ html:root{scroll-padding-top:72px}
         return v;
       }).catch(function(){return tryP(i+1)});
     }
-    tryP(0).then(function(v){lbRate[id]={state:'ok',v:v}}).catch(function(){lbRate[id]={state:'fail'}}).then(function(){renderNext()});
+    fetch('/api/letterboxd?tmdb='+encodeURIComponent(id)).then(function(r){
+      if(!r.ok)throw new Error('srv');
+      return r.json().then(function(j){if(j&&j.v>0)return j.v;throw null});   /* v: null : film pas encore noté sur Letterboxd */
+    }).catch(function(e){if(e===null)throw e;return tryP(0)}).then(function(v){
+      lbRate[id]={state:'ok',v:v};
+      try{var o=JSON.parse(localStorage.getItem(LK)||'{}')||{};Object.keys(o).forEach(function(k){if(!o[k]||Date.now()-o[k].t>432e5)delete o[k]});o[id]={v:v,t:Date.now()};localStorage.setItem(LK,JSON.stringify(o))}catch(e){}
+    }).catch(function(){lbRate[id]={state:'fail'}}).then(function(){renderNext()});
   }
   function fmtRate(v){return v.toFixed(2).replace('.',',')}
   /* titre qui se dévoile lettre par lettre ; l'avancement est conservé si la page est reconstruite pendant l'animation */
@@ -6846,7 +6975,8 @@ html:root{scroll-padding-top:72px}
     var hd=el('div','vphead'),av=el('div','vpav',disp.charAt(0).toUpperCase());
     var im=new Image();im.alt='';
     im.onload=function(){av.textContent='';av.appendChild(im)};
-    im.src='https://unavatar.io/twitch/'+encodeURIComponent(key)+'?fallback=false';
+    /* même photo que sur les cartes Letterboxd (déjà connue, ou demandée au serveur) */
+    lbResolve(key,[key]).then(function(u){if(u)im.src=u});
     hd.appendChild(av);
     var hm=el('div',''),h3=el('h3','',disp);h3.id='vptitle';hm.appendChild(h3);
     var lk=el('div','vplinks'),tw=el('a','','Twitch ↗');tw.href='https://www.twitch.tv/'+encodeURIComponent(key);tw.target='_blank';tw.rel='noopener';lk.appendChild(tw);
@@ -6957,6 +7087,10 @@ html:root{scroll-padding-top:72px}
     WT.forEach(function(w){WS.push(WSUM);WSUM+=w});
     function cl(x){return x<0?0:x>1?1:x}
     function ss(a,b,x){x=cl((x-a)/(b-a));return x*x*(3-2*x)}
+    /* n'écrit un style ou un texte que s'il a changé : sinon le navigateur recalcule la page à chaque image */
+    function S(el,k,v){v=String(v);var c=el._c||(el._c={});if(c[k]!==v){c[k]=v;el.style[k]=v}}
+    function T(el,v){v=String(v);if(el._t!==v){el._t=v;el.textContent=v}}
+    function f3(x){return (+x).toFixed(3)}
     /* texte qui s'éclaire mot par mot */
     scenes.forEach(function(sc){
       [].slice.call(sc.querySelectorAll('[data-reveal]')).forEach(function(p){
@@ -6990,48 +7124,48 @@ html:root{scroll-padding-top:72px}
     /* animations propres à chaque scène (t = avancement local 0..1) */
     var fx={
       intro:function(sc,t){
-        var target=filmCount();$('acnt').textContent=Math.round(target*ss(.02,.45,t));
+        var target=filmCount();T($('acnt'),Math.round(target*ss(.02,.45,t)));
       },
       chat:function(sc,t){
         var shown=0;
         msgs.forEach(function(m,i){
           var v=ss(.14+i*.11,.26+i*.11,t);if(v>.5)shown++;
-          m.style.opacity=v;m.style.transform='translateX('+((1-v)*-40)+'px) scale('+(.9+.1*v)+')';
+          S(m,'opacity',f3(v));S(m,'transform','translateX('+((1-v)*-40).toFixed(1)+'px) scale('+f3(.9+.1*v)+')');
         });
         var q=ss(.12,.88,t),left=Math.round(120*(1-q));
-        $('attime').textContent=Math.floor(left/60)+':'+two(left%60);
-        ring.style.strokeDashoffset=289*q;
-        $('apc').firstChild.textContent=shown;
+        T($('attime'),Math.floor(left/60)+':'+two(left%60));
+        S(ring,'strokeDashoffset',(289*q).toFixed(1));
+        T($('apc').firstChild,shown);
       },
       wheel:function(sc,t){
         var q=cl((t-.04)/.4),e=1-Math.pow(1-q,3);
-        $('awheel').style.transform='rotate('+(e*1260)+'deg)';
+        S($('awheel'),'transform','rotate('+(e*1260).toFixed(1)+'deg)');
         winEls.forEach(function(w,i){
-          var v=ss(.48+i*.09,.57+i*.09,t);w.style.opacity=v;w.style.transform='translateY('+((1-v)*24)+'px) scale('+(.85+.15*v)+')';
+          var v=ss(.48+i*.09,.57+i*.09,t);S(w,'opacity',f3(v));S(w,'transform','translateY('+((1-v)*24).toFixed(1)+'px) scale('+f3(.85+.15*v)+')');
         });
       },
       points:function(sc,t){
         slots.forEach(function(s,i){
           var on=t>.1+i*.11;s.classList.toggle('on',on);
-          var v=ss(.1+i*.11,.2+i*.11,t);s.style.transform=on?'scale('+(1+.25*Math.sin(Math.PI*v))+')':'none';
+          var v=ss(.1+i*.11,.2+i*.11,t);S(s,'transform',on?'scale('+f3(1+.25*Math.sin(Math.PI*v))+')':'none');
         });
       },
       lb:function(sc,t){
-        var v=ss(.04,.16,t),b=$('alb');b.style.opacity=v;b.style.transform='translateY('+((1-v)*40)+'px) scale('+(.94+.06*v)+')';
+        var v=ss(.04,.16,t),b=$('alb');S(b,'opacity',f3(v));S(b,'transform','translateY('+((1-v)*40).toFixed(1)+'px) scale('+f3(.94+.06*v)+')');
         $('albchk').classList.toggle('on',t>.28);
-        $('astarsf').style.width=(80*ss(.34,.6,t))+'%';
+        S($('astarsf'),'width',(80*ss(.34,.6,t)).toFixed(1)+'%');
       },
       vote:function(sc,t){
         var cards=[].slice.call($('apoll').children),fin=[24,58,18],q=ss(.2,.5,t),w=ss(.56,.66,t);
         cards.forEach(function(c,i){
           var v=ss(.03+i*.05,.12+i*.05,t),win=(i===1&&t>.56);
-          c.style.opacity=(win||t<=.56?v:v*(1-.55*w)).toFixed(3);
-          c.style.transform='translateY('+((1-v)*40)+'px) scale('+((.92+.08*v)*(win?1+.05*w:1)).toFixed(3)+')';
+          S(c,'opacity',(win||t<=.56?v:v*(1-.55*w)).toFixed(3));
+          S(c,'transform','translateY('+((1-v)*40).toFixed(1)+'px) scale('+((.92+.08*v)*(win?1+.05*w:1)).toFixed(3)+')');
           c.classList.toggle('win',win);
-          c.querySelector('.abar i').style.width=(fin[i]*q)+'%';
-          c.querySelector('.apct').textContent=Math.round(fin[i]*q)+'%';
+          S(c.querySelector('.abar i'),'width',(fin[i]*q).toFixed(1)+'%');
+          T(c.querySelector('.apct'),Math.round(fin[i]*q)+'%');
         });
-        var a=$('awinner');a.style.opacity=w;a.style.transform='translateY('+((1-w)*20)+'px) scale('+(.9+.1*w)+')';
+        var a=$('awinner');S(a,'opacity',f3(w));S(a,'transform','translateY('+((1-w)*20).toFixed(1)+'px) scale('+f3(.9+.1*w)+')');
       }
     };
     function frame(){
@@ -7046,22 +7180,24 @@ html:root{scroll-padding-top:72px}
         var e=(i===0)?0:1-ss(0,.16,t),x=(i===N-1)?0:ss(.84,1,t);
         var o=1-e-x;if(o<0)o=0;
         var zoom=(i===0);
-        if(o<=.001||t<=0&&i>0&&pw<WS[i]-.01||t>=1&&i<N-1&&pw>WS[i]+WT[i]+.01){sc.style.visibility='hidden';sc.style.opacity=0;return}
-        sc.style.visibility='visible';sc.style.opacity=o;
+        if(o<=.001||t<=0&&i>0&&pw<WS[i]-.01||t>=1&&i<N-1&&pw>WS[i]+WT[i]+.01){S(sc,'visibility','hidden');S(sc,'opacity','0');return}
+        S(sc,'visibility','visible');S(sc,'opacity',f3(o));
         var dy=(e*70)-(x*70),s=zoom?1+x*1.6:1-e*.1+x*.08,bl=(e+x)*(zoom?22:14);
-        sc.style.transform='translate3d(0,'+dy.toFixed(1)+'px,0) scale('+s.toFixed(3)+')';
-        sc.style.filter=bl>.2?'blur('+bl.toFixed(1)+'px)':'none';
-        sc.style.pointerEvents=o>.6?'auto':'none';
-        [].slice.call(sc.querySelectorAll('[data-reveal]')).forEach(function(pp){
+        S(sc,'transform','translate3d(0,'+dy.toFixed(1)+'px,0) scale('+s.toFixed(3)+')');
+        S(sc,'filter',bl>.2?'blur('+bl.toFixed(1)+'px)':'none');
+        S(sc,'pointerEvents',o>.6?'auto':'none');
+        (sc._rv||(sc._rv=[].slice.call(sc.querySelectorAll('[data-reveal]')))).forEach(function(pp){
           var n=pp._w.length,q=ss(.14,.66,t);
-          pp._w.forEach(function(w,k){w.style.opacity=(.14+.86*cl(q*(n+4)-k)/1).toFixed(3)});
+          pp._w.forEach(function(w,k){S(w,'opacity',(.14+.86*cl(q*(n+4)-k)).toFixed(2))});
         });
         var f=fx[sc.getAttribute('data-s')];if(f)f(sc,t);
       });
-      mq.style.transform='translate3d('+(-p*55)+'%,-50%,0)';
-      glow.style.setProperty('--gx',(20+p*60)+'%');glow.style.setProperty('--gy',(30+Math.sin(p*6)*18)+'%');
-      $('acount').textContent=two(cur+1)+' / '+two(N);
-      segs.forEach(function(g,i){g.style.width=(cl((pw-WS[i])/WT[i])*100).toFixed(1)+'%'});
+      S(mq,'transform','translate3d('+(-p*55).toFixed(2)+'%,-50%,0)');
+      /* lueur de fond : redessinée par pas de 0,5 % (invisible à l'œil) au lieu de 60 fois par seconde */
+      var gx=Math.round((20+p*60)*2)/2+'%',gy=Math.round((30+Math.sin(p*6)*18)*2)/2+'%';
+      if(glow._gx!==gx||glow._gy!==gy){glow._gx=gx;glow._gy=gy;glow.style.setProperty('--gx',gx);glow.style.setProperty('--gy',gy)}
+      T($('acount'),two(cur+1)+' / '+two(N));
+      segs.forEach(function(g,i){S(g,'transform','scaleX('+cl((pw-WS[i])/WT[i]).toFixed(3)+')')});   /* scaleX : pas de recalcul de mise en page */
     }
     /* barre de progression : une part par scène, de largeur proportionnelle à sa durée ; un clic va à la scène */
     var segs=[],PB=$('aprog'),PLAY=$('aplay');
@@ -7206,6 +7342,9 @@ html:root{scroll-padding-top:72px}
     var tabChanged=curTab!==null&&curTab!==t,tabDir=(tabChanged&&TABS.indexOf(t)<TABS.indexOf(curTab))?-1:1;curTab=t;
     document.body.classList.toggle('tab-home',t==='accueil');
     document.body.classList.toggle('tab-hist',t==='historique');
+    /* bandeau « Déjà vus » : ses affiches arrivent à l'écran par le défilement, que le chargement différé du navigateur
+       ne voit pas toujours (cases vides) ; on les charge donc toutes dès que l'onglet est ouvert (pas avant) */
+    if(t==='historique')document.querySelectorAll('.hbtrack img[loading="lazy"]').forEach(function(i){i.loading='eager'});
     document.body.classList.toggle('tab-next',t==='prochain');
     document.body.classList.toggle('tab-lb',t==='letterboxd');
     document.body.classList.toggle('tab-admin',t==='admin');
@@ -7224,6 +7363,7 @@ html:root{scroll-padding-top:72px}
     if(t==='letterboxd')renderLB();
     if(t==='saga')renderSaga();
     if(t==='idees'){renderIdees();idTab(IDT)}
+    if(t==='roue')ideasLoad();
     applyLook();
     movePill(true);fitTop();scheduleFit();
     if(tabChanged)playTabAnim(tabDir);
